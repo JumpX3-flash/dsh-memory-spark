@@ -63,7 +63,7 @@ plugin_manager set_plugin  target = include:memory-lite  enabled = true
 
 `onnxruntime-node` 是可选依赖，只用于可选的本地语义检索 / 重排；不安装时默认词法检索照常工作。本地语义模型不随仓库或 npm 包分发。
 
-> 当前 GitHub 仓库为 **Private 预备状态**，Windows 的 Node 22 / 24 CI 已在远端运行；npm registry **尚未发布**，包名可用性也未确认。维护者公开仓库并实际发布 npm 后，才能把这里的安装方式视为对公众可用。
+> 当前 GitHub 仓库为 **Private 预备状态**，Windows 的 Node 22 / 24 CI 已在远端通过；npm registry **尚未发布**。经浏览器核对，`dsh-memory-lite` 这个 npm 包名已被另一位维护者的项目占用（npm 上为 `0.1.2`，不属于本项目），因此不能作为本项目的发布名；需先确认新包名并同步元数据后再发布。维护者公开仓库并实际发布 npm 后，才能把这里的安装方式视为对公众可用。
 
 ## 数据放在哪、安全边界是什么
 

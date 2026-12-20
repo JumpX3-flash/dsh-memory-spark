@@ -2,7 +2,7 @@
 
 本仓库的公开面是**保守白名单**：只提交运行时源码、测试、合成评估、公开文档和少量脚本。不会把维护者的真实记忆、内部评测日志、截图或备份带上 GitHub。
 
-> 当前状态（2026-12-20）：已创建 GitHub **Private** 仓库并推送 `main`；首轮 [Actions](https://github.com/JumpX3-flash/dsh-memory-lite/actions) 的 Windows × Node 22 / Node 24 验证已通过（run `50633476502`，代码提交 `cbeaa35`）。Dependabot alerts 与 automated security fixes 已启用；**Private vulnerability reporting 尚未启用**（当时私有库 API 返回 404，设置页未见入口），在仓库公开或发布前需再检查该项。**npm 发布尚未执行**，打包名 `dsh-memory-lite` 是否可用尚未在线确认（本机到 registry 超时、网页返回 403）。
+> 当前状态（2026-12-20）：已创建 GitHub **Private** 仓库并推送 `main`；[Actions](https://github.com/JumpX3-flash/dsh-memory-lite/actions) 的 Windows × Node 22 / Node 24 验证已在 `cbeaa35`、`d193682` 上通过。Dependabot alerts 与 automated security fixes 已启用；**Private vulnerability reporting 尚未启用**（当时私有库 API 返回 404，设置页未见入口），在仓库公开或发布前需再检查该项。**npm 发布尚未执行：`dsh-memory-lite` 已被另一位维护者的包占用（npm 页面显示版本 `0.1.2`，仓库为 `wenshui330/dsh-memory-lite`），当前名称不可发布。** 需先由维护者确认新包名并同步元数据、运行时注册名与文档，再重跑门禁；不得用同名包或故意相似名称混淆。
 
 ## 1. 发布前本地门禁
 
@@ -62,9 +62,11 @@ tar -xOf .release-local/dsh-memory-lite-1.2.0.tgz package/package.json
 
    可在 GitHub Releases 用该 tag 发布说明；请如实写明是首个公开源码预备版、平台范围与词法召回局限。
 
-## 4. 发布 npm（需要维护者显式确认）
+## 4. 发布 npm（名称确定且维护者显式确认后）
 
-不要代用户输入口令、令牌、OTP，也不要把它们回显到终端或记忆。先由维护者在浏览器确认 `https://www.npmjs.com/package/dsh-memory-lite` 名称是否可用，并在 npm 账号启用 2FA / 准备 automation 或 granular token。
+> **当前阻塞（2026-12-20）**：`https://www.npmjs.com/package/dsh-memory-lite` 已存在且属于其他项目，不是本仓库尚未发布的版本。下面的旧名命令仅记录流程，在改名并重新打包、审计之前**不可执行**。
+
+不要代用户输入口令、令牌、OTP，也不要把它们回显到终端或记忆。先由维护者在浏览器确认拟用新包名可用，并在 npm 账号启用 2FA / 准备 automation 或 granular token。
 
 ```powershell
 npm whoami
