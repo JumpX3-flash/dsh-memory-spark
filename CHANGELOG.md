@@ -15,6 +15,11 @@
 - 召回收紧：降低弱证据偏好、别名匹配以及泛泛偏好问句造成误注入的概率。
 - 自动知识：草稿升级改用本地校准证据，不再只接受模型自报的置信度。
 - `package.json`：补全 repository/homepage/bugs、files、prepack 检查、engines（含 DSH 实测范围）与 publishConfig；公开版本号统一为 `1.2.0`。
+- 运行时最低 Node.js 调整为 `>= 22.13`，与仓库使用的 pnpm `11.28.5` 要求一致。
+
+### Fixed
+
+- Windows 记忆根校验不再因 8.3 短文件名中的 `~`（例如 CI 临时目录 `RUNNER~1`）误判为非绝对路径；仍拒绝未展开的独立 `~` 路径段。
 
 ### Verified
 

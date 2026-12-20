@@ -618,6 +618,11 @@ async function main() {
 
   // 迁移守卫（U11）：非空且无 manifest 的目录拒绝当记忆根
   {
+    const shortPath = path.join(WORK, 'RUNNER~1', 'memory')
+    const shortRes = assertUsableRoot(shortPath)
+    check('v2 U11a Windows 8.3 短名（含 ~）可作为绝对记忆根', shortRes.ok === true && shortRes.root === path.resolve(shortPath), JSON.stringify(shortRes))
+    const tildeHome = assertUsableRoot('C:\\~\\memory')
+    check('v2 U11b 未展开的 ~ 简写路径段仍被拒绝', tildeHome.ok === false && tildeHome.code === 'E_NOT_ABSOLUTE', JSON.stringify(tildeHome))
     const stray = path.join(WORK, 'stray-dir')
     rmSync(stray, { recursive: true, force: true })
     mkdirSync(stray, { recursive: true })

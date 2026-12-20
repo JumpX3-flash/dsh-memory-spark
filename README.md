@@ -41,7 +41,7 @@
 **当前已验证的安装方式是从本地源码目录加载。** 需要：
 
 - DeepSeek Harness **0.3.0-rc.4**（当前唯一实测宿主版本；`engines.dsh` 暂限 `>=0.3.0-rc.4 <0.4.0-0`）；
-- Node.js **>= 20**（实测 `v24.22.3`）；仓库使用 pnpm `11.28.5`。
+- Node.js **>= 22.13**（实测 `v24.22.3`；pnpm `11.28.5` 要求）；仓库使用 pnpm `11.28.5`。
 
 ```powershell
 git clone https://github.com/JumpX3-flash/dsh-memory-lite.git

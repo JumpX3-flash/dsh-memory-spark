@@ -6,10 +6,10 @@
 
 ## 1. 发布前本地门禁
 
-在仓库根目录，确保 Node（>= 20）和 pnpm 11.28.5 已在 `PATH` 中：
+在仓库根目录，确保 Node（>= 22.13）和 pnpm 11.28.5 已在 `PATH` 中：
 
 ```powershell
-node --version                 # 期望 >= 20（本地已验证 v24.22.3）
+node --version                 # 期望 >= 22.13（本地已验证 v24.22.3）
 pnpm --version                 # 期望 11.28.5
 pnpm install --frozen-lockfile
 pnpm run check                 # 清单、UTF-8 BOM、JSON/YAML、lib 语法
