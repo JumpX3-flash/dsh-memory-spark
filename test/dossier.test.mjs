@@ -109,6 +109,8 @@ await test('聚类：同主题成卷、小主题不成卷、确定性（两次�
   assert.ok(a.id.startsWith(DOSSIER_PREFIX) && /^ds-[0-9a-f]{8}$/.test(a.id))
   assert.ok(a.title.startsWith('记忆系统'), `卷宗标题应带领域中文名: ${a.title}`)
   assert.ok(a.title.includes('插件'), `卷宗标题应带主题词: ${a.title}`)
+  // 标题用公开的整条触发词，且同分时按码点稳定排序；不能依赖机器 ICU 中文排序。
+  assert.equal(a.title, '记忆系统 · 优化缓存/插件优化/界面统计')
   // 不足 minMembers 的小主题与无关填充不得成卷
   for (const d of r1.dossiers) {
     for (const id of d.memberIds) assert.ok(!id.startsWith('ep-ccccccc') && !id.startsWith('ep-fffffff'), `不应入卷: ${id}`)
