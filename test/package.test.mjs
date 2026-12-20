@@ -1,4 +1,4 @@
-// dsh-memory-lite · 记忆包合并自测（13-memory-package-spec §11：V40–V45）
+// dsh-memory-spark · 记忆包合并自测（13-memory-package-spec §11：V40–V45）
 // 运行：node test/package.test.mjs
 import assert from 'node:assert/strict'
 import os from 'node:os'
@@ -325,7 +325,7 @@ await test('V45b 包内 formatVersion/pluginVersion 不兼容 → 明确拒绝',
   const bad = path.join(tmpDir('v45b'), 'bad.zip')
   const { writeZip } = await import('../lib/zip.js')
   fs.writeFileSync(bad, writeZip([
-    { name: 'package.json', data: JSON.stringify({ format: 'dsh-memory-package', formatVersion: 99, plugin: 'dsh-memory-lite', pluginVersion: '9.9.9', files: [] }) },
+    { name: 'package.json', data: JSON.stringify({ format: 'dsh-memory-package', formatVersion: 99, plugin: 'dsh-memory-spark', pluginVersion: '9.9.9', files: [] }) },
     { name: 'README.md', data: '# x' }
   ]))
   const dest = newRoot('v45b-dest')
@@ -337,10 +337,32 @@ await test('V45b 包内 formatVersion/pluginVersion 不兼容 → 明确拒绝',
   const { PLUGIN_VERSION } = await import('../lib/version.js')
   const otherMajor = `${Number(String(PLUGIN_VERSION).split('.')[0] || 0) + 1}.0.0`
   fs.writeFileSync(bad2, writeZip([
-    { name: 'package.json', data: JSON.stringify({ format: 'dsh-memory-package', formatVersion: 1, plugin: 'dsh-memory-lite', pluginVersion: otherMajor, files: [] }) },
+    { name: 'package.json', data: JSON.stringify({ format: 'dsh-memory-package', formatVersion: 1, plugin: 'dsh-memory-spark', pluginVersion: otherMajor, files: [] }) },
     { name: 'README.md', data: '# x' }
   ]))
   assert.equal(await codeOf(() => importMemoryPackage({ root: dest, zipPath: bad2, backupDir: tmpDir('v45c-bak'), logger: { info() {}, warn() {} } })), 'E_IMPORT_VERSION_MAJOR')
+})
+
+await test('V45b2 旧包 plugin=dsh-memory-lite 仍可导入，陌生插件拒绝', async () => {
+  const { readZip, writeZip } = await import('../lib/zip.js')
+  const entries = readZip(fs.readFileSync(ZIP_PATH)).entries.map((e) => ({ name: e.name, data: e.data }))
+  const pkgEntry = entries.find((e) => e.name === 'package.json')
+  const pkg = JSON.parse(pkgEntry.data.toString('utf8'))
+  pkg.plugin = 'dsh-memory-lite'
+  pkgEntry.data = Buffer.from(JSON.stringify(pkg), 'utf8')
+  const legacyZip = path.join(tmpDir('v45b2-legacy'), 'legacy.zip')
+  fs.writeFileSync(legacyZip, writeZip(entries))
+  const dest = newRoot('v45b2-dest')
+  ensureLayout(dest)
+  const r = await importMemoryPackage({ root: dest, zipPath: legacyZip, dryRun: true, backupDir: tmpDir('v45b2-bak'), logger: { info() {}, warn() {} } })
+  assert.equal(r.ok, true)
+  assert.ok(r.preview)
+
+  pkg.plugin = 'other-plugin'
+  pkgEntry.data = Buffer.from(JSON.stringify(pkg), 'utf8')
+  const foreignZip = path.join(tmpDir('v45b2-foreign'), 'foreign.zip')
+  fs.writeFileSync(foreignZip, writeZip(entries))
+  assert.equal(await codeOf(() => importMemoryPackage({ root: dest, zipPath: foreignZip, dryRun: true, backupDir: tmpDir('v45b2-bak'), logger: { info() {}, warn() {} } })), 'E_IMPORT_BAD_FORMAT')
 })
 
 await test('V45c dryRun 不落盘', async () => {

@@ -1,4 +1,4 @@
-// dsh-memory-lite 再次分类（2026-12-20）：知识主张类型/标签/成立前提 + 技能标签/何时用/前提 + 检索层过滤
+// dsh-memory-spark 再次分类（2026-12-20）：知识主张类型/标签/成立前提 + 技能标签/何时用/前提 + 检索层过滤
 // 运行：node test/taxonomy.test.mjs（Windows 用宿主内置 node.exe）
 import assert from 'node:assert/strict'
 import os from 'node:os'

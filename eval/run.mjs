@@ -27,7 +27,7 @@ const { writeCapabilityVersion } = await import('../lib/capability.js')
 const sha = (text) => createHash('sha256').update(text).digest('hex')
 const jsonl = (rows) => rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : '')
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text, 'utf8') }
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-memory-lite-eval-'))
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-memory-spark-eval-'))
 const fixtureDir = path.join(tmp, 'root')
 let sourceDigest, fixtureDigest
 try {

@@ -1,4 +1,4 @@
-// dsh-memory-lite · 本地日历日口径回归（统计"今天"消失 / savings 与 stats 对不上）
+// dsh-memory-spark · 本地日历日口径回归（统计"今天"消失 / savings 与 stats 对不上）
 // 运行：node test/local-day.test.mjs
 //
 // 父进程分别在 Asia/Shanghai（UTC+8）与 America/Los_Angeles（冬令时 UTC-8）起子进程，

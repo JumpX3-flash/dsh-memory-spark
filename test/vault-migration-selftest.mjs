@@ -1,4 +1,4 @@
-// dsh-memory-lite v7.5 · 记忆包 × 保险箱 联动自测
+// dsh-memory-spark v7.5 · 记忆包 × 保险箱 联动自测
 // 覆盖：导出包携带 vault 的元信息/提示 → 新电脑导入必须提供原电脑恢复口令 → 校验通过自动 adopt → 二次导入/冲突/无口令/无保险箱/HTTP 通路。
 // 运行：ELECTRON_RUN_AS_NODE=1 %DSH_NODE_EXECUTABLE% test/vault-migration-selftest.mjs
 import assert from 'node:assert/strict'

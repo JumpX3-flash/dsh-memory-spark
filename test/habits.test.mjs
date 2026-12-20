@@ -1,4 +1,4 @@
-// dsh-memory-lite v3.6 使用者习惯（意图校准）自测
+// dsh-memory-spark v3.6 使用者习惯（意图校准）自测
 // 规格：docs/plan-2026-12-15-live-stats-and-habits.md §5（记录/检索/注入/计数）与 §6（注入位置与预算）
 // 运行：node test/habits.test.mjs（Windows 下用宿主内置 node.exe；测试自锚定路径，cwd 无关）
 //
@@ -301,7 +301,7 @@ await test('H-07 注入段：主题召回块里出现「### 使用者习惯（�
   correctPreference(root, { key: '汇报偏好', value: '中文，给结论', triggers: ['汇报', '结论'] })
   const r = searchMemories(root, '汇报结论')
   const text = r.text
-  assert.ok(text.startsWith('## 记忆召回 · dsh-memory-lite'), '块首仍是召回标记头')
+  assert.ok(text.startsWith('## 记忆召回 · dsh-memory-spark'), '块首仍是召回标记头')
   const habitAt = text.indexOf('### 使用者习惯（意图校准）')
   const prefAt = text.indexOf('### 偏好（长期有效）')
   assert.ok(habitAt > 0, '习惯段存在')
@@ -578,7 +578,7 @@ await test('T10-1 零相关 + 必注偏好 → hits 为空、记普通 miss（�
 
   // v4 ②：零相关不注入召回段，但仍携带「使用者侧写常驻摘要」（走同一召回块标记；用户原文逐字不变）
   const text = out.messages?.[0]?.content?.[0]?.text || ''
-  assert.ok(text.startsWith('<!-- dsh-memory-lite:recall -->'), 'v4 ②：摘要仍以召回标记开头')
+  assert.ok(text.startsWith('<!-- dsh-memory-spark:recall -->'), 'v4 ②：摘要仍以召回标记开头')
   assert.ok(text.includes('### 使用者侧写'), 'v4 ②：零相关时仍携常驻侧写摘要')
   assert.ok(!text.includes('## 记忆召回'), '零相关不注入召回段')
   assert.equal(out.messages?.[0]?.content?.[1]?.text, '今天北京天气怎么样', '用户原文逐字不变')
@@ -613,7 +613,7 @@ await test('T10-5 必注真命中但无其它命中 → pinnedOnly 仍成立、�
   assert.equal(calls[0].pinnedOnly, true, '审计行同样带 pinnedOnly')
 
   const text = out.messages?.[0]?.content?.[0]?.text || ''
-  assert.ok(text.includes('<!-- dsh-memory-lite:recall -->'), '命中的必注条目照常注入')
+  assert.ok(text.includes('<!-- dsh-memory-spark:recall -->'), '命中的必注条目照常注入')
   assert.ok(text.includes('知识参数集维护'), '注入里含该条')
 })
 
@@ -631,7 +631,7 @@ await test('T10-2 有任一非必注命中 → 记 recall、不记 miss（必注
   assert.equal(state.recallLog.length, 1, '记一次召回')
   assert.ok(state.recallLog[0].hits.length >= 1)
   const text = out.messages?.[0]?.content?.[0]?.text || ''
-  assert.ok(text.includes('<!-- dsh-memory-lite:recall -->'), '照旧注入')
+  assert.ok(text.includes('<!-- dsh-memory-spark:recall -->'), '照旧注入')
 })
 
 await test('T10-3 无必注且零命中 → 仍记 miss，且不带 pinnedOnly（向后兼容）', async () => {
@@ -666,7 +666,7 @@ await test('T10-4 t6 context 通道同口径：零相关 + 必注 → 普通 mis
   assert.equal(miss.length, 1, '记 miss')
   assert.equal(miss[0].pinnedOnly, undefined, '同口径：零相关是普通 miss')
   // v4 ②：零相关不注入召回段，但仍携带「使用者侧写常驻摘要」（两条通道口径一致）
-  assert.ok(text.startsWith('<!-- dsh-memory-lite:recall -->'), 'v4 ②：摘要仍以召回标记开头')
+  assert.ok(text.startsWith('<!-- dsh-memory-spark:recall -->'), 'v4 ②：摘要仍以召回标记开头')
   assert.ok(text.includes('### 使用者侧写'), 'v4 ②：零相关时仍携常驻侧写摘要')
   assert.ok(!text.includes('## 记忆召回'), '零相关不注入召回段（两条通道口径一致）')
 })

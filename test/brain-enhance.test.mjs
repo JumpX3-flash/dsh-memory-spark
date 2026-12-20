@@ -1,4 +1,4 @@
-// dsh-memory-lite · 缸中之脑交互/全览/聚焦回归（无浏览器；假 canvas 记录绘制调用）
+// dsh-memory-spark · 缸中之脑交互/全览/聚焦回归（无浏览器；假 canvas 记录绘制调用）
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'

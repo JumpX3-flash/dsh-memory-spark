@@ -1,4 +1,4 @@
-// dsh-memory-lite v3.2 归档价值门控自测（18-value-gate-spec §10/§11：V62–V68 / U123–U134 核心）
+// dsh-memory-spark v3.2 归档价值门控自测（18-value-gate-spec §10/§11：V62–V68 / U123–U134 核心）
 // 运行：node test/value-gate.test.mjs
 // 若本机只有 DSH 桌面端自带的 Node，可将 node 换成本机 DSH 可执行文件的绝对路径并设置 ELECTRON_RUN_AS_NODE=1。
 import assert from 'node:assert/strict'

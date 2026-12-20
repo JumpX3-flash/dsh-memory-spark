@@ -1,4 +1,4 @@
-// dsh-memory-lite P0-2 补链：手动 upsert 必须留下「这一版在哪个会话里写的」
+// dsh-memory-spark P0-2 补链：手动 upsert 必须留下「这一版在哪个会话里写的」
 // 运行：node test/knowledge-provenance.test.mjs（Windows 下用宿主内置 node.exe）
 //
 // 背景：2026-12-17 体检发现 14 条知识里 13 条零可追溯——audit/knowledge-versions.jsonl 的 manual 行

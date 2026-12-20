@@ -1,4 +1,4 @@
-// dsh-memory-lite t31 / F10 版本卫生自测：内容等价去重 + revertsTo + 版本上限 + 同锁重读
+// dsh-memory-spark t31 / F10 版本卫生自测：内容等价去重 + revertsTo + 版本上限 + 同锁重读
 // 运行：node test/knowledge-version-hygiene.test.mjs（Windows 下用宿主内置 node.exe）
 import assert from 'node:assert/strict'
 import os from 'node:os'

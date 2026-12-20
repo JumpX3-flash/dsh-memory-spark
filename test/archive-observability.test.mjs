@@ -1,4 +1,4 @@
-// dsh-memory-lite · 归档可观测性（t18）：能力抽取失败不再是静默 warn
+// dsh-memory-spark · 归档可观测性（t18）：能力抽取失败不再是静默 warn
 // 运行：node test/archive-observability.test.mjs
 //
 // 这套测的是一条**静默失败链**（t13 复盘的那一半病因）：

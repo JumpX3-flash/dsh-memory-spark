@@ -1,4 +1,4 @@
-// dsh-memory-lite · ZIP 容器自测（13-memory-package-spec §11：V37–V39）
+// dsh-memory-spark · ZIP 容器自测（13-memory-package-spec §11：V37–V39）
 // 运行：node test/zip.test.mjs
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'

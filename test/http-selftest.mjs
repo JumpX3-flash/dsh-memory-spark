@@ -1,4 +1,4 @@
-// dsh-memory-lite · HTTP 端点纯函数自测（08-ui-spec §8 步骤 2）
+// dsh-memory-spark · HTTP 端点纯函数自测（08-ui-spec §8 步骤 2）
 // 运行：node test/http-selftest.mjs
 import assert from 'node:assert/strict'
 import os from 'node:os'

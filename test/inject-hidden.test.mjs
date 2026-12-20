@@ -1,4 +1,4 @@
-// dsh-memory-lite t6 自测：召回块对对话界面隐身（模型可见、界面零新增行）
+// dsh-memory-spark t6 自测：召回块对对话界面隐身（模型可见、界面零新增行）
 // 通道：systemPrompt 动态 context —— 宿主把它投影进每回合本就存在的 runtime-context 折叠行。
 // 运行：node test/inject-hidden.test.mjs（Windows 用宿主内置 node.exe；测试自锚定路径，cwd 无关）
 //
@@ -91,7 +91,7 @@ test('I-01 通道形状：name/order/interpolate/text', () => {
   assert.equal(contributor.interpolate, false, '召回正文不得做变量插值')
   assert.equal(contributor.required, true, '关掉可选 runtime context 时召回也必须保留')
   assert.equal(typeof contributor.text, 'function')
-  assert.equal(RECALL_CONTEXT_NAME, 'dsh-memory-lite:recall')
+  assert.equal(RECALL_CONTEXT_NAME, 'dsh-memory-spark:recall')
 })
 
 test('I-02 查询取自最后一条真实用户消息（跳过注入块）', () => {

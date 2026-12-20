@@ -1,18 +1,18 @@
 {
-  "name": "dsh-memory-lite",
+  "name": "dsh-memory-spark",
   "version": "1.2.0",
   "description": "长期记忆（本地记忆区）：开场自动召回 + 归档自动结晶 + 可重建索引",
   "type": "module",
   "main": "lib/index.js",
   "license": "MIT",
-  "author": "dsh-memory-lite contributors",
-  "homepage": "https://github.com/JumpX3-flash/dsh-memory-lite#readme",
+  "author": "dsh-memory-spark contributors",
+  "homepage": "https://github.com/JumpX3-flash/dsh-memory-spark#readme",
   "bugs": {
-    "url": "https://github.com/JumpX3-flash/dsh-memory-lite/issues"
+    "url": "https://github.com/JumpX3-flash/dsh-memory-spark/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JumpX3-flash/dsh-memory-lite.git"
+    "url": "git+https://github.com/JumpX3-flash/dsh-memory-spark.git"
   },
   "keywords": [
     "dsh",
@@ -56,6 +56,8 @@
     "test:recall": "node test/recall-precision.test.mjs",
     "test:aliases": "node test/aliases.test.mjs",
     "test:auto-knowledge": "node test/auto-knowledge.test.mjs",
+    "test:rename": "node test/rename-compat.test.mjs",
+    "test:package": "node test/package.test.mjs",
     "eval:recall": "node eval/run.mjs --label local",
     "check": "node scripts/check-manifest.mjs",
     "prepack": "node scripts/check-manifest.mjs",

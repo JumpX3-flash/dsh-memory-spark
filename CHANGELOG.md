@@ -16,6 +16,7 @@
 - 自动知识：草稿升级改用本地校准证据，不再只接受模型自报的置信度。
 - `package.json`：补全 repository/homepage/bugs、files、prepack 检查、engines（含 DSH 实测范围）与 publishConfig；公开版本号统一为 `1.2.0`。
 - 运行时最低 Node.js 调整为 `>= 22.13`，与仓库使用的 pnpm `11.28.5` 要求一致。
+- **统一更名为 `dsh-memory-spark`**：包名、插件注册名、配置条目 `memory-spark`、记忆面板标题/CSS 命名空间、发布链接与许可证署名均改用新名；保险箱加密绑定值保持不变。旧 `<!-- dsh-memory-lite:recall -->` 标记、旧裸注入标题仍识别并清理，旧 `plugin: dsh-memory-lite` 记忆包仍可导入；新写入统一用 `dsh-memory-spark`。新增 `pnpm run test:rename` 与 `pnpm run test:package` 兼容回归。
 
 ### Fixed
 
@@ -34,7 +35,7 @@
   | 正确 / 总注入条数 | 30/38 | 31/32 |
   | 严格微平均精度（下界） | 0.7895 | 0.9688 |
 
-- 维护者在 Node `v24.22.3` / Windows 上运行全部测试文件（42 套）并通过；公开文档里的 `pnpm run test:all` 只列主要 10 套，不等同于全量结果。
+- 维护者在 Node `v24.22.3` / Windows 上运行全部测试文件（43 套）并通过；公开文档里的 `pnpm run test:all` 只列主要 10 套，不等同于全量结果。
 - GitHub Actions 的 Windows × Node 22 / Node 24 矩阵已在远端通过清单与语法检查、核心自测、主要回归和合成评估（首轮 run `50633476502`，提交 `cbeaa35`）；后续改动以对应提交的 Actions 结果为准。
 
 ### Known limitations
@@ -43,4 +44,4 @@
 - 改写类召回仍为 3/6，词法检索对语义改写、跨语言同义表达的能力有限；本轮不是语义召回突破。
 - 延迟与 token 数字是描述性粗估，不构成性能或成本承诺。
 - 普通记忆仍为本地明文；保险箱的可用性与恢复能力依赖操作系统和恢复口令，详见 [SECURITY.md](SECURITY.md)。
-- npm registry 上的 `dsh-memory-lite@0.1.2` 属于另一位维护者的项目，不是本项目；本项目发布 npm 前必须更名，当前不能用该包名安装 `1.2.0`。
+- npm registry 上的 `dsh-memory-lite@0.1.2` 属于另一位维护者的项目，不是本项目；本项目已改用 `dsh-memory-spark`，但本次改名不等于已向 npm 发布，发布前不要执行 `npm install dsh-memory-spark`。

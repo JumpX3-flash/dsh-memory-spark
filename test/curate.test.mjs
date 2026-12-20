@@ -1,4 +1,4 @@
-// dsh-memory-lite t27 存量整理（lib/curate.js）自测
+// dsh-memory-spark t27 存量整理（lib/curate.js）自测
 // 运行：node test/curate.test.mjs（Windows 用宿主内置 node.exe）
 import assert from 'node:assert/strict'
 import os from 'node:os'
@@ -44,10 +44,10 @@ function junkCap(root, name, scripts, { description = '', id } = {}) {
 }
 
 await test('cleanTitle/looksPolluted：注入召回块不算标题', () => {
-  assert.equal(looksPolluted('## 记忆召回 · dsh-memory-lite 命中 3 条'), true)
-  assert.equal(looksPolluted('<!-- dsh-memory-lite:recall -->'), true)
+  assert.equal(looksPolluted('## 记忆召回 · dsh-memory-spark 命中 3 条'), true)
+  assert.equal(looksPolluted('<!-- dsh-memory-spark:recall -->'), true)
   assert.equal(looksPolluted('整理参考文件夹里的图片'), false)
-  assert.equal(cleanTitle('## 记忆召回 · dsh-memory-lite'), '记忆召回 · dsh-memory-lite')
+  assert.equal(cleanTitle('## 记忆召回 · dsh-memory-spark'), '记忆召回 · dsh-memory-spark')
   assert.equal(cleanTitle('@"会议日程_FAT Part B（公开） 2.pdf" 根据这个写一篇'), '会议日程_FAT Part B（公开） 2.pdf 根据这个写一篇')
   assert.equal(cleanTitle('@xx卫星项目地面系统非交付证明.docx 把这个'), 'xx卫星项目地面系统非交付证明.docx 把这个')
 })
@@ -91,7 +91,7 @@ await test('curate：episode 标题/分类/triggers 被重算，派生索引同�
   seedEpisode(root, {
     id: 'ep-curate1',
     title: '<',
-    summary: '需求：<!-- dsh-memory-lite:recall --> ## 记忆召回 · dsh-memory-lite 命中 3 条；结果：整理插件；工具：plugin_manager/pwsh；轮次：1',
+    summary: '需求：<!-- dsh-memory-spark:recall --> ## 记忆召回 · dsh-memory-spark 命中 3 条；结果：整理插件；工具：plugin_manager/pwsh；轮次：1',
     triggers: ['read', 'the', '比正', '插件'],
     domains: [],
     bucket: ['unclassified'],
@@ -241,7 +241,7 @@ await test('curate：归档 md 里的旧世代注入块被剥掉，正文与小�
     '',
     '## 用户诉求（摘录）',
     '',
-    '> ## 记忆召回 · dsh-memory-lite### 偏好（长期有效）### 历史情节（已归档会话）用户真正说的话',
+    '> ## 记忆召回 · dsh-memory-spark### 偏好（长期有效）### 历史情节（已归档会话）用户真正说的话',
     '',
     '## 助手结论（摘录）',
     '> 结论正文保留',
@@ -258,7 +258,7 @@ await test('curate：归档 md 里的旧世代注入块被剥掉，正文与小�
 await test('curate：归档清洗幂等（再跑一次字节不变）', async () => {
   const root = newRoot('sanitize-idem')
   const file = path.join(runtimePaths(root).sessionsDir, 'ep-1x.md')
-  fs.writeFileSync(file, '# t\n- id: ep-1x\n\n## 用户诉求（摘录）\n\n> ## 记忆召回 · dsh-memory-lite 折叠正文\n\n## 助手结论（摘录）\n正文\n', 'utf8')
+  fs.writeFileSync(file, '# t\n- id: ep-1x\n\n## 用户诉求（摘录）\n\n> ## 记忆召回 · dsh-memory-spark 折叠正文\n\n## 助手结论（摘录）\n正文\n', 'utf8')
   curateStore(root)
   const once = fs.readFileSync(file, 'utf8')
   const second = curateStore(root)

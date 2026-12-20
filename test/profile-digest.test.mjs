@@ -1,4 +1,4 @@
-// dsh-memory-lite v4 ①② 自测：使用者侧写常驻摘要（规则压缩）+ 检索分路（routeHits）
+// dsh-memory-spark v4 ①② 自测：使用者侧写常驻摘要（规则压缩）+ 检索分路（routeHits）
 // 运行：node test/profile-digest.test.mjs（cwd 无关）
 import assert from 'node:assert/strict'
 import os from 'node:os'
@@ -101,7 +101,7 @@ await test('P-06 pre-step：未命中仍注入常驻摘要（无召回段）、�
   const dec = mk('今天北京天气怎么样')
   const out = await handler({ turn: 1, step: 1, agent: { id: 's-dg-miss' } }, async () => dec)
   const text = out.messages?.[0]?.content?.[0]?.text || ''
-  assert.ok(text.startsWith('<!-- dsh-memory-lite:recall -->'))
+  assert.ok(text.startsWith('<!-- dsh-memory-spark:recall -->'))
   assert.ok(text.includes(PROFILE_DIGEST_HEADER))
   assert.ok(text.includes('界面配色硬闸门'))
   assert.ok(!text.includes('## 记忆召回'))
@@ -169,7 +169,7 @@ await test('P-10 context 通道：未命中携摘要、命中摘要+召回，开
   const state = new MemoryState(root, logger)
   const contributor = createRecallContext({ root, config: {}, state, logger })
   const missText = contributor.text({ session: fakeSession('s-ctx-1', '今天北京天气怎么样') })
-  assert.ok(missText.startsWith('<!-- dsh-memory-lite:recall -->') && missText.includes(PROFILE_DIGEST_HEADER) && !missText.includes('## 记忆召回'))
+  assert.ok(missText.startsWith('<!-- dsh-memory-spark:recall -->') && missText.includes(PROFILE_DIGEST_HEADER) && !missText.includes('## 记忆召回'))
   const hitText = contributor.text({ session: fakeSession('s-ctx-2', 'pnpm 装依赖用什么') })
   assert.ok(hitText.includes(PROFILE_DIGEST_HEADER) && hitText.includes('## 记忆召回'))
 })

@@ -1,4 +1,4 @@
-// dsh-memory-lite · 回收站归档（t15 / plan-2026-12-15-archive-before-delete §4.2 §4.3 §4.5 §6.2 §7.1）
+// dsh-memory-spark · 回收站归档（t15 / plan-2026-12-15-archive-before-delete §4.2 §4.3 §4.5 §6.2 §7.1）
 // 运行：node test/trash-selftest.mjs
 //
 // fixture 全部在临时 HOME 里造：绝不碰真实 ~/.dsh，也不碰工作树的 .selftest-tmp。

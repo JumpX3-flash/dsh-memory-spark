@@ -1,4 +1,4 @@
-// dsh-memory-lite 路 t20：节省统计快照 + 日/周/月分桶 + 双向总计自测
+// dsh-memory-spark 路 t20：节省统计快照 + 日/周/月分桶 + 双向总计自测
 // 运行：node test/savings.test.mjs
 //
 // 覆盖：

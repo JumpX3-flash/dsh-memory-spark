@@ -1,4 +1,4 @@
-// dsh-memory-lite v7 记忆卷宗（lib/dossier.js + router 折叠 + archive 写时整理 hook）自测
+// dsh-memory-spark v7 记忆卷宗（lib/dossier.js + router 折叠 + archive 写时整理 hook）自测
 // 运行：node test/dossier.test.mjs
 import assert from 'node:assert/strict'
 import os from 'node:os'

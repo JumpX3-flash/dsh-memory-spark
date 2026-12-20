@@ -1,4 +1,4 @@
-// dsh-memory-lite v3.1 自动知识提取自测（16-v3.1-auto-knowledge-spec §3–§7）
+// dsh-memory-spark v3.1 自动知识提取自测（16-v3.1-auto-knowledge-spec §3–§7）
 // 运行：node test/auto-knowledge.test.mjs（Windows 用宿主内置 node.exe）
 import assert from 'node:assert/strict'
 import os from 'node:os'

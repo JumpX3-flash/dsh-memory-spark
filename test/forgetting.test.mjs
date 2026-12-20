@@ -1,4 +1,4 @@
-// dsh-memory-lite · 遗忘策略（t26 / F9）
+// dsh-memory-spark · 遗忘策略（t26 / F9）
 // 运行：node test/forgetting.test.mjs
 //
 // 这份测试锁的是「记忆会老」这件事的行为，不是实现细节：

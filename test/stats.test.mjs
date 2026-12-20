@@ -1,4 +1,4 @@
-// dsh-memory-lite · 能力复用节省的实时性与聚合自测（t2 / plan-2026-12-15 §5.6 C-05·C-08·C-09）
+// dsh-memory-spark · 能力复用节省的实时性与聚合自测（t2 / plan-2026-12-15 §5.6 C-05·C-08·C-09）
 // 运行：node test/stats.test.mjs
 //
 // 覆盖的验收点：

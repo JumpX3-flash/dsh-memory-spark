@@ -1,4 +1,4 @@
-// dsh-memory-lite v3 领域知识自测（13-memory-package-spec §12：V32–V36 / U66–U68）
+// dsh-memory-spark v3 领域知识自测（13-memory-package-spec §12：V32–V36 / U66–U68）
 // 运行：node test/knowledge.test.mjs（Windows 下用宿主内置 node.exe）
 import assert from 'node:assert/strict'
 import os from 'node:os'

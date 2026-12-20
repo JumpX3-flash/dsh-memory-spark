@@ -1,4 +1,4 @@
-// dsh-memory-lite · 客户端模块冒烟自测（无浏览器）
+// dsh-memory-spark · 客户端模块冒烟自测（无浏览器）
 // 验证：loader 形态、exports 契约、apply 副作用（样式/locale×2/槽）、组件树可执行、i18n 键完整、FX/reduced-motion 规则在场。
 // 运行：node test/client-selftest.mjs
 import assert from 'node:assert/strict'
@@ -82,10 +82,10 @@ function makeInteractive(storageInit = {}) {
 
 const { mod, styleTags, win } = makeClient()
 
-test('loader: 以 dsh-memory-lite 注册并导出模块', () => {
-  assert.equal(win.loadedId, 'dsh-memory-lite')
+test('loader: 以 dsh-memory-spark 注册并导出模块', () => {
+  assert.equal(win.loadedId, 'dsh-memory-spark')
   assert.ok(mod && typeof mod === 'object')
-  assert.equal(mod.name, 'dsh-memory-lite')
+  assert.equal(mod.name, 'dsh-memory-spark')
   assert.deepEqual(mod.inject, ['slots', 'locale'])
   assert.equal(typeof mod.apply, 'function')
 })
@@ -119,16 +119,16 @@ mod.apply(ctx)
 
 test('apply: 注入样式标签且含根类与主题 token', () => {
   assert.equal(styleTags.length, 1)
-  assert.equal(styleTags[0].id, 'dsh-memory-lite-style')
+  assert.equal(styleTags[0].id, 'dsh-memory-spark-style')
   const css = styleTags[0].textContent
-  for (const needle of ['.dsh-memory-lite-root', '--dsw-alias-label-primary', '--dml-accent', 'prefers-reduced-motion', '.dml-fx-scanlines', '.dml-fx-grid', '.dml-hud', '@media (max-width: 860px)']) {
+  for (const needle of ['.dsh-memory-spark-root', '--dsw-alias-label-primary', '--dml-accent', 'prefers-reduced-motion', '.dml-fx-scanlines', '.dml-fx-grid', '.dml-hud', '@media (max-width: 860px)']) {
     assert.ok(css.includes(needle), `CSS 缺 ${needle}`)
   }
   assert.ok(!css.includes('--dml-speed'), '不得用 --dml-speed 除以 0 的写法')
 })
 
 test('apply: locale 注册 zh 与 en 两份', () => {
-  assert.deepEqual(localeCalls.map(([ns, lang]) => `${ns}:${lang}`), ['dsh-memory-lite:zh', 'dsh-memory-lite:en'])
+  assert.deepEqual(localeCalls.map(([ns, lang]) => `${ns}:${lang}`), ['dsh-memory-spark:zh', 'dsh-memory-spark:en'])
   assert.ok(localeCalls[0][2] > 30, 'zh 字典键过少')
   assert.equal(localeCalls[0][2], localeCalls[1][2], 'zh/en 键数应一致')
 })
@@ -136,7 +136,7 @@ test('apply: locale 注册 zh 与 en 两份', () => {
 test('apply: 注册到 settings.section，order=24，id=NS', () => {
   const seat = registrations.get('settings.section')
   assert.ok(seat, '未注册 settings.section')
-  assert.equal(seat.spec.id, 'dsh-memory-lite')
+  assert.equal(seat.spec.id, 'dsh-memory-spark')
   assert.equal(seat.spec.order, 24)
   assert.equal(seat.spec.label(), '记忆')
   assert.equal(typeof seat.comp, 'function')
@@ -160,7 +160,7 @@ test('渲染树：MemoryPanel 在 loading 态可执行并产出根节点', () =>
   assert.ok(seat, '未注册 main 正文')
   const tree = renderTree(fakeReact.createElement(seat.comp, {}))
   const html = JSON.stringify(tree)
-  assert.ok(html.includes('dsh-memory-lite-root'), '缺根类')
+  assert.ok(html.includes('dsh-memory-spark-root'), '缺根类')
   assert.ok(html.includes('dml-fx-scanlines') && html.includes('dml-fx-grid'), '缺装饰层')
   assert.ok(html.includes('MEMORY'), '缺 HUD 标题')
   // v3.16：打开即落在「缸中之脑」全览（默认 tab=brain），数据还在加载时画布/HUD 已在场，

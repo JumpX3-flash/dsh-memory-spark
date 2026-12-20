@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dsh-memory-lite 发行前自检：挡住「BOM 把插件整包打死」这类静默故障。
+// dsh-memory-spark 发行前自检：挡住「BOM 把插件整包打死」这类静默故障。
 //
 // 事故背景（2026-12-17）：改版本号时用 PowerShell 5.1 的 ConvertTo-Json + Set-Content
 // 重写了 package.json，文件开头被写入 UTF-8 BOM（EF BB BF）。DSH 读 bundle 清单走
@@ -138,7 +138,7 @@ if (!skipSyntax && existsSync(libDir)) {
 
 if (problems.length === 0) {
   console.log(
-    `✅ dsh-memory-lite 自检通过：${fileCount} 个清单/配置文件无 BOM，${jsonOk} 个 JSON 可解析，${syntaxOk} 个模块语法 OK`
+    `✅ dsh-memory-spark 自检通过：${fileCount} 个清单/配置文件无 BOM，${jsonOk} 个 JSON 可解析，${syntaxOk} 个模块语法 OK`
   )
   process.exit(0)
 }

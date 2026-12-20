@@ -55,7 +55,7 @@ function fakeLog(overrides = {}) {
         { type: 'turn/start', seq: 1, time: nowIso(), data: {} },
         { type: 'user/message', seq: 2, time: nowIso(), data: { role: 'user', content: [{ type: 'text', text: '把归档后的对话做成长期记忆，先调研现成插件，再落地实现' }] } },
         { type: 'tool/call', seq: 3, time: nowIso(), data: { turn: 1, step: 1, callId: 'c1', name: 'web_search', arguments: '{}' } },
-        { type: 'assistant/message', seq: 4, time: nowIso(), data: { turn: 1, step: 1, message: { role: 'assistant', content: [{ type: 'text', text: '结论：自建 thin bundle dsh-memory-lite，记忆区放 ~/.dsh/memory' }] } } },
+        { type: 'assistant/message', seq: 4, time: nowIso(), data: { turn: 1, step: 1, message: { role: 'assistant', content: [{ type: 'text', text: '结论：自建 thin bundle dsh-memory-spark，记忆区放 ~/.dsh/memory' }] } } },
         { type: 'turn/end', seq: 5, time: nowIso(), data: {} }
       ],
       ...overrides
@@ -79,7 +79,7 @@ async function main() {
   const decision1 = { kind: 'enter', messages: [{ role: 'user', content: [{ type: 'text', text: '用 pnpm 安装依赖报错了' }] }], startsRequestSeries: true }
   const out1 = await handler({ turn: 1, step: 1, agent: { id: 'sess-hit' } }, async () => { nextCalled++; return decision1 })
   const text1 = out1.messages?.[0]?.content?.[0]?.text || ''
-  check('V1 命中注入（含标记）', text1.includes('<!-- dsh-memory-lite:recall -->'), text1.slice(0, 80))
+  check('V1 命中注入（含标记）', text1.includes('<!-- dsh-memory-spark:recall -->'), text1.slice(0, 80))
   check('V1 命中内容正确', text1.includes('pnpm') || text1.includes('包管理器'), text1.slice(0, 200))
   check('V1 保留 startsRequestSeries', out1.startsRequestSeries === true)
   check('V1 保留原消息', out1.messages[0].content.length === 2)
@@ -92,7 +92,7 @@ async function main() {
   const out2 = await handler({ turn: 1, step: 1, agent: { id: 'sess-miss' } }, async () => decision2)
   const missText2 = out2?.messages?.[0]?.content?.[0]?.text || ''
   check('V2 未命中仅携常驻侧写摘要（无召回段）',
-    out2 !== decision2 && missText2.startsWith('<!-- dsh-memory-lite:recall -->') && missText2.includes('使用者侧写') && !missText2.includes('## 记忆召回'),
+    out2 !== decision2 && missText2.startsWith('<!-- dsh-memory-spark:recall -->') && missText2.includes('使用者侧写') && !missText2.includes('## 记忆召回'),
     missText2.slice(0, 160))
   check('V2 未命中保留用户原文', (out2?.messages?.[0]?.content?.[1]?.text || '') === '今天北京天气怎么样')
   check('V2 未命中写入 miss 审计', state.missLog.some((m) => m.sessionId === 'sess-miss'))
@@ -110,7 +110,7 @@ async function main() {
   // ---------- V9a fork/resume：turn>1 但 step=1 仍应召回（04c 缺陷 A）----------
   const forkDecision = { kind: 'enter', messages: [{ role: 'user', content: [{ type: 'text', text: 'pnpm 安装依赖又失败了' }] }] }
   const outFork = await handler({ turn: 15, step: 1, agent: { id: 'sess-fork' } }, async () => forkDecision)
-  check('V9a fork/resume（turn=15,step=1）命中注入', (outFork.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'))
+  check('V9a fork/resume（turn=15,step=1）命中注入', (outFork.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'))
 
   // ---------- V9b 前插 plugin:/runtime-context 消息不影响查询（04c 缺陷 B）----------
   const prefixed = {
@@ -124,13 +124,13 @@ async function main() {
   const prefixedText = outPrefixed.messages?.[1]?.content?.[0]?.text || ''
   const prefixedHead = outPrefixed.messages?.[0]?.content?.[0]?.text || ''
   check('V9b 前插消息时仍按最后一条 user 命中（注入落在意图消息，t20-F3）',
-    prefixedText.includes('dsh-memory-lite:recall') && /pnpm|包管理器/.test(prefixedText) && prefixedHead.startsWith('plugin:/runtime-context'),
+    prefixedText.includes('dsh-memory-spark:recall') && /pnpm|包管理器/.test(prefixedText) && prefixedHead.startsWith('plugin:/runtime-context'),
     prefixedText.slice(0, 120))
 
   // ---------- V9c 同会话第二个用户回合（turn2）仍可召回（04c 缺陷 C）----------
   const turn2Decision = { kind: 'enter', messages: [{ role: 'user', content: [{ type: 'text', text: 'pnpm 安装依赖又报错了' }] }] }
   const outTurn2 = await handler({ turn: 2, step: 1, agent: { id: 'sess-hit' } }, async () => turn2Decision)
-  check('V9c 同会话 turn2 再次命中（去重键 sessionId#turn）', (outTurn2.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'))
+  check('V9c 同会话 turn2 再次命中（去重键 sessionId#turn）', (outTurn2.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'))
   const outTurn2b = await handler({ turn: 2, step: 1, agent: { id: 'sess-hit' } }, async () => turn2Decision)
   check('V9c 同 turn 重复调用仍去重', outTurn2b === turn2Decision)
 
@@ -139,7 +139,7 @@ async function main() {
   const outMissFork = await handler({ turn: 9, step: 1, agent: { id: 'sess-miss-fork' } }, async () => missFork)
   const missForkText = outMissFork?.messages?.[0]?.content?.[0]?.text || ''
   check('V9d 未命中仅携常驻侧写摘要（无召回段）',
-    outMissFork !== missFork && missForkText.startsWith('<!-- dsh-memory-lite:recall -->') && missForkText.includes('使用者侧写') && !missForkText.includes('## 记忆召回'),
+    outMissFork !== missFork && missForkText.startsWith('<!-- dsh-memory-spark:recall -->') && missForkText.includes('使用者侧写') && !missForkText.includes('## 记忆召回'),
     missForkText.slice(0, 160))
   const empty = { kind: 'enter', messages: [] }
   const outEmpty = await handler({ turn: 1, step: 1, agent: { id: 'sess-empty' } }, async () => empty)
@@ -165,7 +165,7 @@ async function main() {
   writeRuntimeConfig(ROOT, { enabled: true })
   const onDecision = { kind: 'enter', messages: [{ role: 'user', content: [{ type: 'text', text: 'pnpm 安装依赖报错了' }] }] }
   const outOn = await handler({ turn: 1, step: 1, agent: { id: 'sess-on' } }, async () => onDecision)
-  check('t14 重新开启后免重启恢复注入', (outOn.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'))
+  check('t14 重新开启后免重启恢复注入', (outOn.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'))
   check('t14 重新开启后归档门开', isArchiveEnabled(ROOT, {}) === true)
   check('t14 插件级 archive.enabled=false 优先关闭', isArchiveEnabled(ROOT, { archive: { enabled: false } }) === false)
 
@@ -200,7 +200,7 @@ async function main() {
   }
   const outDbg = await handler({ turn: 21, step: 1, agent: { id: 'sess-dbg-hit' } }, async () => realShape)
   check('t19 图片+文本+尾部 time-context 仍按用户正文命中',
-    (outDbg.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'),
+    (outDbg.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'),
     (outDbg.messages?.[0]?.content?.[0]?.text || '').slice(0, 100))
   const dbgRows = readFileSync(dbgFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
   const hitRow = dbgRows.find((r) => r.sessionId === 'sess-dbg-hit')
@@ -220,7 +220,7 @@ async function main() {
   }
   const outMid = await handler({ turn: 22, step: 2, agent: { id: 'sess-dbg-mid' } }, async () => midTurn)
   check('t19/v2.1 忙碌插话（step=2 新消息）允许迷你注入',
-    outMid !== midTurn && (outMid.messages?.[2]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'),
+    outMid !== midTurn && (outMid.messages?.[2]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'),
     (outMid.messages?.[2]?.content?.[0]?.text || '').slice(0, 100))
   const midRow = readFileSync(dbgFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
     .find((r) => r.sessionId === 'sess-dbg-mid')
@@ -343,7 +343,7 @@ async function main() {
   // ---------- ISSUE-6：标记检测只看首条 user 消息（04b 补测） ----------
   {
     const { hasRecallMarker } = await import('../lib/protocol.js')
-    const MARK = '<!-- dsh-memory-lite:recall -->'
+    const MARK = '<!-- dsh-memory-spark:recall -->'
     const sysOnly = [
       { role: 'system', content: [{ type: 'text', text: `说明：注入块以 ${MARK} 开头` }] },
       { role: 'user', content: [{ type: 'text', text: '包管理器用什么' }] }
@@ -409,14 +409,14 @@ async function main() {
     const pluginKept = (dec.messages?.find((m) => m.id === 'u-plugin')?.content?.[0]?.text) || ''
     const injected = (dec.messages?.find((m) => m.id === 'u-intent')?.content?.[0]?.text) || ''
     const timeKept = dec.messages?.find((m) => m.id === 'u-time')?.content?.[0]?.text || ''
-    check('D3 真实形状首步注入命中（落在意图消息上，t20-F3）', injected.includes('dsh-memory-lite:recall'), injected.slice(0, 60))
+    check('D3 真实形状首步注入命中（落在意图消息上，t20-F3）', injected.includes('dsh-memory-spark:recall'), injected.slice(0, 60))
     check('F3 宿主 plugin 块不被改写', pluginKept === '[DVR image-history format: stable-v2]', pluginKept)
     {
       const { hasRecallMarker } = await import('../lib/protocol.js')
       const intent = dec.messages?.find((m) => m.id === 'u-intent')
       check('F3 标记判据跟着意图消息走', hasRecallMarker(dec.messages, intent) === true)
       // 只有 plugin 块被写成标记、意图消息未变 → 不算已注入（旧实现会误判）
-      const fake = realShape().map((m) => (m.id === 'u-plugin' ? { ...m, content: [{ type: 'text', text: `${'<!-- dsh-memory-lite:recall -->'}\nx` }] } : m))
+      const fake = realShape().map((m) => (m.id === 'u-plugin' ? { ...m, content: [{ type: 'text', text: `${'<!-- dsh-memory-spark:recall -->'}\nx` }] } : m))
       check('F3 plugin 块上的标记不算意图已注入', hasRecallMarker(fake, fake.find((m) => m.id === 'u-intent')) === false)
     }
     check('D3 注入后尾部 time-context 原样保留', timeKept.includes('Time sampled'), timeKept.slice(0, 40))
@@ -522,7 +522,7 @@ async function main() {
     check('t27-clean 英文碎句被丢弃', cleanTitle('给 more than a guess, likely because') === '')
     check('t27-clean 正常中文标题保留', cleanTitle('归档后的对话当前可作为历史记忆吗？') === '归档后的对话当前可作为历史记忆吗')
     check('t27-clean 去上传路径前缀', cleanTitle('@C:\\Users\\example\\AppData\\Local\\Temp\\dsh-upload-x.docx 把这个表格按月份汇总') === '把这个表格按月份汇总')
-    check('t27-clean 去标记行', cleanTitle('<!-- dsh-memory-lite:recall -->记忆插件梳理') === '记忆插件梳理')
+    check('t27-clean 去标记行', cleanTitle('<!-- dsh-memory-spark:recall -->记忆插件梳理') === '记忆插件梳理')
     check('t27-clean 长度上限', cleanTitle('长'.repeat(80)).length <= 36)
 
     const tg = sanitizeTriggers(['memory_search', 'pwsh', 'the ap…', '侧', '两侧', '不是', '归档', '归档', 'memory', '归档幂等'])
@@ -738,18 +738,18 @@ async function main() {
     const d1 = mk('alpha 怎么设置')
     const o1 = await h2({ turn: 40, step: 1, agent: { id: 'sess-budget' } }, async () => d1)
     const injected1 = o1.messages?.[0]?.content?.[0]?.text || ''
-    check('V2-04 首步注入计入回合预算', injected1.includes('dsh-memory-lite:recall') && st2.turnChars('sess-budget', 40) > 0,
+    check('V2-04 首步注入计入回合预算', injected1.includes('dsh-memory-spark:recall') && st2.turnChars('sess-budget', 40) > 0,
       JSON.stringify({ chars: st2.turnChars('sess-budget', 40) }))
     const step2Msg = mk('beta 还有什么要求')
     // 忙碌插话：宿主会带上本回合已有消息，最后一条是新插话
     const o2 = await h2({ turn: 40, step: 2, agent: { id: 'sess-budget' } }, async () => ({ kind: 'enter', messages: [d1.messages[0], step2Msg.messages[0]] }))
     const lastText = (o) => o.messages?.at(-1)?.content?.[0]?.text || ''
-    check('V2-04 第二步仍可注入（预算未超）', lastText(o2).includes('dsh-memory-lite:recall'),
+    check('V2-04 第二步仍可注入（预算未超）', lastText(o2).includes('dsh-memory-spark:recall'),
       JSON.stringify({ chars: st2.turnChars('sess-budget', 40) }))
     // 人为把同回合预算推到只剩 <200，再让第三步命中一条新记忆 → 必须被拦下
     st2.noteTurn('sess-budget', 40, 2, 1600, {})
     const o3 = await h2({ turn: 40, step: 3, agent: { id: 'sess-budget' } }, async () => ({ kind: 'enter', messages: [d1.messages[0], mk('gamma 怎么弄').messages[0]] }))
-    check('V2-04 第三步被回合预算拦下（≤2400）', o3 === undefined || !lastText(o3).includes('dsh-memory-lite:recall'),
+    check('V2-04 第三步被回合预算拦下（≤2400）', o3 === undefined || !lastText(o3).includes('dsh-memory-spark:recall'),
       JSON.stringify({ chars: st2.turnChars('sess-budget', 40) }))
     check('V2-04 回合累计字符 ≤ 2400', st2.turnChars('sess-budget', 40) <= 2400, String(st2.turnChars('sess-budget', 40)))
 
@@ -766,14 +766,14 @@ async function main() {
     const s2msg = mk('mini2 还有别的吗')
     const so2 = await h3({ turn: 50, step: 2, agent: { id: 'sess-small' } }, async () => ({ kind: 'enter', messages: [s1.messages[0], s2msg.messages[0]] }))
     check('V2-06 插话小文本照注入（不再 <200 丢弃）',
-      lastText(so1).includes('dsh-memory-lite:recall') && lastText(so2).includes('dsh-memory-lite:recall'),
+      lastText(so1).includes('dsh-memory-spark:recall') && lastText(so2).includes('dsh-memory-spark:recall'),
       JSON.stringify({ chars: st3.turnChars('sess-small', 50) }))
 
     // V2-05 §16.1：同回合同意图指纹不重复注入
     const hashOf = (t) => createHash('sha1').update(clean(t), 'utf8').digest('hex').slice(0, 16)
     st2.noteTurn('sess-hash', 60, 1, 100, { intentHash: hashOf('alpha 怎么设置') })
     const ho = await h2({ turn: 60, step: 2, agent: { id: 'sess-hash' } }, async () => mk('alpha 怎么设置'))
-    check('V2-05 同回合同意图指纹不重复注入', !(ho.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'))
+    check('V2-05 同回合同意图指纹不重复注入', !(ho.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'))
 
     // V2-08：spec §13.6 声称的 U54–U58 / V21–V26 覆盖，这里补齐（此前只有文档、无断言）
     const mtRoot = path.join(WORK, 'memory-v21')
@@ -787,31 +787,31 @@ async function main() {
     const imgOnly = { role: 'user', content: [{ type: 'image', url: 'file:///tmp/x.png' }] }
     const v21first = mk('zeta 怎么配')
     const v21r1 = await h4({ turn: 70, step: 1, agent: { id: 'sess-v21' } }, async () => v21first)
-    check('U54/V21 忙碌插话 step2 注入（图片+文本取文本）', lastText(v21r1).includes('dsh-memory-lite:recall'),
+    check('U54/V21 忙碌插话 step2 注入（图片+文本取文本）', lastText(v21r1).includes('dsh-memory-spark:recall'),
       JSON.stringify({ chars: st4.turnChars('sess-v21', 70) }))
     const v21r2 = await h4({ turn: 70, step: 2, agent: { id: 'sess-v21' } }, async () => ({
       // 真实历史里首条 user 是更早的普通消息（不是本回合带标记的那条），否则 no-new-intent 会提前返回
       kind: 'enter', messages: [{ role: 'user', content: [{ type: 'text', text: '更早的一个问题' }] }, v21r1.messages.at(-1), imgOnly, mk('delta 怎么配').messages[0]]
     }))
-    check('U54/V21 step2 查询取文本那条（不是图片）', lastText(v21r2).includes('dsh-memory-lite:recall'),
+    check('U54/V21 step2 查询取文本那条（不是图片）', lastText(v21r2).includes('dsh-memory-spark:recall'),
       JSON.stringify({ chars: st4.turnChars('sess-v21', 70) }))
     const v21r3 = await h4({ turn: 70, step: 3, agent: { id: 'sess-v21' } }, async () => ({
       kind: 'enter', messages: [{ role: 'user', content: [{ type: 'text', text: '更早的一个问题' }] }, v21r2.messages.at(-1), mk('omega 怎么配').messages[0]]
     }))
     const t21 = st4.getTurn('sess-v21', 70)
-    check('U55/V22 同回合第二次注入 + steps=[1,2,3]', lastText(v21r3).includes('dsh-memory-lite:recall') && t21?.steps.join(',') === '1,2,3',
+    check('U55/V22 同回合第二次注入 + steps=[1,2,3]', lastText(v21r3).includes('dsh-memory-spark:recall') && t21?.steps.join(',') === '1,2,3',
       JSON.stringify({ chars: st4.turnChars('sess-v21', 70), steps: t21?.steps }))
     const v21r4 = await h4({ turn: 71, step: 1, agent: { id: 'sess-v21b' } }, async () => mk('zeta 再来一次'))
     const v21r5 = await h4({ turn: 71, step: 2, agent: { id: 'sess-v21b' } }, async () => ({ kind: 'enter', messages: [v21r4.messages.at(-1), imgOnly] }))
-    check('U57/V23 图片-only 步零注入', !(v21r5.messages?.at(-1)?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'))
+    check('U57/V23 图片-only 步零注入', !(v21r5.messages?.at(-1)?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'))
     const v21r6 = await h4({ turn: 72, step: 1, agent: { id: 'sess-v21c' } }, async () => mk('omega 怎么配'))
     const v21r7 = await h4({ turn: 72, step: 2, agent: { id: 'sess-v21c' } }, async () => ({
       kind: 'enter', messages: [v21r6.messages.at(-1), { role: 'assistant', content: [{ type: 'text', text: '处理中' }] }]
     }))
-    check('U58/V25 无新 user 消息零注入', !(v21r7.messages?.at(-1)?.content?.[0]?.text || '').includes('dsh-memory-lite:recall'))
+    check('U58/V25 无新 user 消息零注入', !(v21r7.messages?.at(-1)?.content?.[0]?.text || '').includes('dsh-memory-spark:recall'))
     check('U56/V24 单步重复调用幂等（同 step 第二次不注入）', await (async () => {
       const again = await h4({ turn: 70, step: 3, agent: { id: 'sess-v21' } }, async () => ({ kind: 'enter', messages: [mk('zeta 又来了').messages[0]] }))
-      return !(again.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-lite:recall')
+      return !(again.messages?.[0]?.content?.[0]?.text || '').includes('dsh-memory-spark:recall')
     })())
   }
 

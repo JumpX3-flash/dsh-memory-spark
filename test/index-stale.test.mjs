@@ -1,4 +1,4 @@
-// dsh-memory-lite · 派生索引自愈判据（t20）
+// dsh-memory-spark · 派生索引自愈判据（t20）
 // 运行：node test/index-stale.test.mjs
 //
 // 专测一件事：indexStale() 认不认得出「raw 变了但派生没重算」。

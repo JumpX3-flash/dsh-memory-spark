@@ -1,4 +1,4 @@
-// dsh-memory-lite · 归档幂等（t14 / plan-2026-12-15-archive-before-delete §4.4 §4.5 §5.5 §5.8）
+// dsh-memory-spark · 归档幂等（t14 / plan-2026-12-15-archive-before-delete §4.4 §4.5 §5.5 §5.8）
 // 运行：node test/idempotency.test.mjs
 //
 // 这一套专测「同一个 sessionId 被 digest 第二次时不许再干活」：

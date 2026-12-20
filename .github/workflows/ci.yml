@@ -51,6 +51,9 @@ jobs:
       - name: Main regression suites
         run: pnpm run test:all
 
+      - name: Rename compatibility and memory package
+        run: pnpm run test:rename && pnpm run test:package
+
       - name: Synthetic recall evaluation
         run: node eval/run.mjs --label "ci-node${{ matrix.node-version }}"
 

@@ -1,4 +1,4 @@
-// dsh-memory-lite · F1（t12）：召回块注入污染 —— 归档入口剥离 + 子代理闸 + 存量去污染脚本
+// dsh-memory-spark · F1（t12）：召回块注入污染 —— 归档入口剥离 + 子代理闸 + 存量去污染脚本
 // 运行：node test/decontaminate.test.mjs
 //
 // 这条链的病因（真实库实证，ep-32zzi.md 最典型）：
@@ -34,7 +34,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dml-inject-'))
 ensureLayout(tmp)
 const p = runtimePaths(tmp)
 const now = () => new Date().toISOString()
-const RECALL_HEAD = '## 记忆召回 · dsh-memory-lite'
+const RECALL_HEAD = '## 记忆召回 · dsh-memory-spark'
 
 /** 与 lib/router.js formatRecall 同构的一段召回正文。 */
 function recallBody(depth) {
@@ -108,11 +108,11 @@ await check('stripRecallBlocks：已被折叠成一行的块 → 整段丢弃（
 })
 
 await check('stripRecallBlocks：用户正文里只是提到标记串 → 只删标记，不吃正文', () => {
-  const text = '我怀疑是 <!-- dsh-memory-lite:recall --> 这个标记被写进了记忆，帮我查一下'
+  const text = '我怀疑是 <!-- dsh-memory-spark:recall --> 这个标记被写进了记忆，帮我查一下'
   const out = stripRecallBlocks(text)
   assert.ok(out.includes('我怀疑是'), '正文被吃了')
   assert.ok(out.includes('这个标记被写进了记忆'), '正文被吃了')
-  assert.ok(!out.includes('dsh-memory-lite:recall'), '标记没删掉')
+  assert.ok(!out.includes('dsh-memory-spark:recall'), '标记没删掉')
 })
 
 // ---------------------------------------------------------------- 2) extract / summarize / md

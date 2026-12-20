@@ -1,4 +1,4 @@
-// dsh-memory-lite · 空闲结晶（v6.2 §A）
+// dsh-memory-spark · 空闲结晶（v6.2 §A）
 // 运行：node test/idle-digest.test.mjs
 //
 // 这一套守的是两件事：

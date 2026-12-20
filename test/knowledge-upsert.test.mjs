@@ -1,4 +1,4 @@
-// dsh-memory-lite t7 / P0-3：upsertKnowledge 语义去重 + weightSummary 结构化 + dedupe 脚本 dry-run
+// dsh-memory-spark t7 / P0-3：upsertKnowledge 语义去重 + weightSummary 结构化 + dedupe 脚本 dry-run
 // 运行：node test/knowledge-upsert.test.mjs（Windows 下用宿主内置 node.exe）
 import assert from 'node:assert/strict'
 import os from 'node:os'
