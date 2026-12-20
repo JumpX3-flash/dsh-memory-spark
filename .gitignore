@@ -1,0 +1,46 @@
+# dependencies / generated packages
+node_modules/
+coverage/
+*.tgz
+
+# local backups, private evidence, release work
+.release-local/
+.backup-*/
+.archived-*/
+.pruned-*/
+.selftest-tmp/
+scratch/
+.tmp/
+.tmp-dom*.mjs
+*.bak
+*.log
+
+# The public repository is a curated release subset.
+# Historical benchmarks contain output from a real memory store: never publish them.
+/bench/
+/eval/results/local-*
+/eval/results/ci-*
+
+# Internal maintenance scripts stay local. Public scripts are allow-listed here.
+/scripts/*
+!/scripts/check-manifest.mjs
+
+# Internal design logs and screenshots stay local. Public docs are allow-listed here.
+/docs/**
+!/docs/p0-p1-baseline-recall-2026-12-20.md
+!/docs/RELEASING.md
+
+# Developer-only probes that reference or operate on a local live memory store.
+/test/live-injection-probe.mjs
+/test/migration-rehearsal.mjs
+/test/verify-*.mjs
+
+# OS / editor / local secrets
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+*.pem
+*.key

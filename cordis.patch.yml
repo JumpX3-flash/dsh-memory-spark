@@ -1,0 +1,8 @@
+# dsh-memory-lite bundle patch（D11）
+# 只 insert 一个插件条目；不改写既有 bundle、不动 profile 的 package.json。
+- insert:
+    - id: memory-lite
+      name: dsh-memory-lite
+      config:
+        enabled: true
+        root: ''

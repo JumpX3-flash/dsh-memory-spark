@@ -1,0 +1,5 @@
+# pnpm 11 stores dependency build-script decisions here (not in package.json).
+# onnxruntime-node is optional; its install script is explicitly allowed so a
+# locked install does not fail with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  onnxruntime-node: true
