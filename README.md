@@ -63,7 +63,7 @@ plugin_manager set_plugin  target = include:memory-lite  enabled = true
 
 `onnxruntime-node` 是可选依赖，只用于可选的本地语义检索 / 重排；不安装时默认词法检索照常工作。本地语义模型不随仓库或 npm 包分发。
 
-> npm registry 发布与远端仓库尚未执行；只有维护者完成发布后，下文的 registry / GitHub CI 链接才代表一个已上线的包。
+> 当前 GitHub 仓库为 **Private 预备状态**，Windows 的 Node 22 / 24 CI 已在远端运行；npm registry **尚未发布**，包名可用性也未确认。维护者公开仓库并实际发布 npm 后，才能把这里的安装方式视为对公众可用。
 
 ## 数据放在哪、安全边界是什么
 
@@ -119,7 +119,7 @@ pnpm run test:all     # 主要 10 套回归；语义相关用例需对应运行�
 node eval/run.mjs --label local   # 44 题有效召回回归，写入被 gitignore 的本地结果
 ```
 
-`test:all` 不等于仓库全部测试。维护者在本机另行逐文件跑过全部 `test/*.test.mjs`（42 套）并核对退出码；CI 恢复后应以此为准，不把本机结果当成跨平台认证。请使用临时目录或本仓库自带 harness，不要指向真实记忆根。
+`test:all` 不等于仓库全部测试。维护者在本机另行逐文件跑过全部 `test/*.test.mjs`（42 套）并核对退出码；GitHub Actions 的 Windows × Node 22/24 工作流已验证清单、自测、主要回归与合成评估，结果以对应提交的 [Actions](https://github.com/JumpX3-flash/dsh-memory-lite/actions) 为准。不要因此宣称其他平台已认证；请使用临时目录或本仓库自带 harness，不要指向真实记忆根。
 
 贡献前先读 [CONTRIBUTING.md](CONTRIBUTING.md)。发布步骤、打包审计和外部账号前置条件见 [docs/RELEASING.md](docs/RELEASING.md)。
 
@@ -131,7 +131,7 @@ test/               自测与回归；部分为仅维护者运行的本地探针
 eval/               合成有效召回评估语料、运行器与冻结结果
 scripts/            发行前清单检查等小型公开工具
 docs/               当前评估报告与发布说明；内部实验日志与截图不公开
-.github/            GitHub Actions 的 Windows 验证工作流（发布前尚未在远端实际运行）
+.github/            GitHub Actions 的 Windows × Node 22/24 验证工作流
 cordis.patch.yml    DSH bundle 安装条目
 pnpm-workspace.yaml  pnpm 11 的依赖构建脚本许可（onnxruntime-node）
 ```

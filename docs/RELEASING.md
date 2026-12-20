@@ -2,7 +2,7 @@
 
 本仓库的公开面是**保守白名单**：只提交运行时源码、测试、合成评估、公开文档和少量脚本。不会把维护者的真实记忆、内部评测日志、截图或备份带上 GitHub。
 
-> 当前状态：本地发布准备；**GitHub 远端仓库、CI 实际运行、npm 发布都尚未执行**。仓库地址使用本地 Git 配置的账号 `JumpX3-flash`；打包名 `dsh-memory-lite` 是否在 npm 可用尚未在线确认。
+> 当前状态（2026-12-20）：已创建 GitHub **Private** 仓库并推送 `main`；首轮 [Actions](https://github.com/JumpX3-flash/dsh-memory-lite/actions) 的 Windows × Node 22 / Node 24 验证已通过（run `50633476502`，代码提交 `cbeaa35`）。Dependabot alerts 与 automated security fixes 已启用；**Private vulnerability reporting 尚未启用**（当时私有库 API 返回 404，设置页未见入口），在仓库公开或发布前需再检查该项。**npm 发布尚未执行**，打包名 `dsh-memory-lite` 是否可用尚未在线确认（本机到 registry 超时、网页返回 403）。
 
 ## 1. 发布前本地门禁
 
@@ -21,7 +21,7 @@ node eval/run.mjs --label local
 - 任何失败先停下修，不要 `--no-verify` 或带病发布。
 - 评估不是 CI 的绝对数值门禁：它测的是小型合成回归，不是真实流量 SLA；与冻结基线的差距要人读报告确认。CI 会重跑并上传结果供比较。
 - 确认 `git status --short` 与 `git ls-files` 只含公开白名单。特别确认没有 `bench/`、内部 `docs/`、`.release-local/`、真实导出、截图、日志或 `.env`。
-- `pnpm run test:all` 仅主要 10 套。维护者发布前还需用临时根逐个执行 **全部公开 `test/*.test.mjs` 与自测脚本**并检查退出码；本机 1.2.0 已在 Node `v24.22.3` 上通过 42 套。CI 实际运行后应以其结果为准。
+- `pnpm run test:all` 仅主要 10 套。维护者发布前还需用临时根逐个执行 **全部公开 `test/*.test.mjs` 与自测脚本**并检查退出码；本机 1.2.0 已在 Node `v24.22.3` 上通过 42 套。远端 CI 会在 Windows 的 Node 22 与 Node 24 上重跑清单、核心自测、主要回归与合成评估；其它平台和 Node 版本仍需单独验证。
 
 ## 2. 构建并审计 npm tarball
 

@@ -35,6 +35,7 @@
   | 严格微平均精度（下界） | 0.7895 | 0.9688 |
 
 - 维护者在 Node `v24.22.3` / Windows 上运行全部测试文件（42 套）并通过；公开文档里的 `pnpm run test:all` 只列主要 10 套，不等同于全量结果。
+- GitHub Actions 的 Windows × Node 22 / Node 24 矩阵已在远端通过清单与语法检查、核心自测、主要回归和合成评估（首轮 run `50633476502`，提交 `cbeaa35`）；后续改动以对应提交的 Actions 结果为准。
 
 ### Known limitations
 
