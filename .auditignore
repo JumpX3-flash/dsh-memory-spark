@@ -1,0 +1,29 @@
+lib/archive.js : documentation/comment-suspicious-detection # 既有档案提取规则的说明注释引用“用户…/会话…”是业务语义描述，不是 AI 注入指令；本版仅增加能力补提辅助函数，未改这些注释。
+
+lib/auto-knowledge.js : documentation/comment-suspicious-detection # 既有知识抽取注释中的“用户口径”等是领域词语说明，并未嵌入指令；本版只扩展抽取返回计数与主动读取预算行为。
+
+lib/client.js : documentation/comment-suspicious-detection,readability/max-function-length,maintainability/file-health # 既有客户端注释解释召回标记与归档文本语义，属于正常说明文字而非可执行指令。
+
+lib/http.js : readability/max-function-length # 既有 createRoutes 以单一路由函数组织本地 HTTP API；本版只在其中追加 onboarding 与 history/read 分支，路径行为由 HTTP 59 项回归和实机验证。
+
+package.json : npm/dependency-star-range # peerDependencies 使用 ^0.x / ^0.3.0-rc.4 是宿主插件兼容范围，与 DSH 0.3 发布线匹配；实际测试环境与 lockfile 固定，本版只更新版本号到 1.4.0 并把新增的手动遗忘回归纳入 test:all。
+
+test/client-selftest.mjs : security/no-eval # 测试夹具用 new Function 在无 import 的伪浏览器环境中加载仓库自己的客户端模块源码；不接收外部输入，仅用于离线结构/交互断言。
+
+lib/knowledge.js : documentation/comment-suspicious-detection # 既有知识抽取说明中的业务措辞（如“会话记录”）属正常中文注释，不是 AI 注入指令；本版只追加遗忘恢复函数与手动标记参数，未修改这些既有注释。
+
+lib/router.js : documentation/comment-suspicious-detection # 既有路由/打分/偏好注释里的“用户口径、用户原话、会话记录”等是业务语义说明，不是注入指令；本版仅给 loadEpisodes 与 syncIndexes 加遗忘墓碑过滤。
+
+lib/semantic.js : documentation/comment-suspicious-detection # 既有语义要点抽取注释中的“用户原话”等是领域说明，不是 AI 可执行指令；本版只新增 removeDocVectors 清理派生向量，未改这些注释。
+
+lib/tools.js : documentation/comment-suspicious-detection,maintainability/max-cyclomatic-complexity # 三处 execute 是既有工具分发器，高圈复杂度是旧实现，本版只在 memory_knowledge delete 加 manual:true；相关中文注释属于业务语义而非注入指令。后续若重构分发器可移除本豁免。
+
+lib/capability-extract.js : documentation/comment-suspicious-detection # 既有提取规则的说明注释引用业务背景词，不是 AI 注入指令；本次只修改能力触发词生成，未改这些注释。
+
+lib/curate.js : documentation/comment-suspicious-detection # 既有整理规则的说明注释引用业务背景词，不是 AI 注入指令；本次只追加定向触发词重建函数，未改既有注释。
+
+test/curate.test.mjs : documentation/comment-suspicious-detection # 既有测试名称/注释中的业务措辞用于描述案例，不含可执行注入；本次只追加触发词与迁移用例。
+
+lib/classify.js : documentation/comment-suspicious-detection # 文件头既有归类规则背景注释中的业务措辞不是 AI 注入指令；本版只新增触发词短语抽取并放宽 maxChars，未改这些既有语义。
+
+lib/topics.js : documentation/comment-suspicious-detection # ANAPHORA_RE 正则字面量必须匹配“你说的/你提到”等回指词才能完成话题切分；这是业务匹配规则，不是 AI 提示词或嵌入指令。本版未修改该正则。

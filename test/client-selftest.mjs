@@ -110,8 +110,7 @@ const ctx = {
   },
   slots: {
     inject: (name, cb) => { cb(); return () => {} },
-    // 一个插件会同时占三个座位（settings.section / sidebar.panellist / main），
-    // 只记最后一个会把前两个盖掉，所以按 name 记账。
+    // 按 name 记账：设置 / 侧栏图标 / 整页浏览三个座位各司其职。
     register: (spec, comp) => { registrations.set(spec.name, { spec, comp }); registered = { spec, comp }; return () => {} }
   }
 }
@@ -155,19 +154,26 @@ function renderTree(node, depth = 0) {
   return { tag: node.type, props: node.props, children: node.children.map((c) => renderTree(c, depth + 1)) }
 }
 
-test('渲染树：MemoryPanel 在 loading 态可执行并产出根节点', () => {
-  const seat = registrations.get('main')
-  assert.ok(seat, '未注册 main 正文')
-  const tree = renderTree(fakeReact.createElement(seat.comp, {}))
-  const html = JSON.stringify(tree)
-  assert.ok(html.includes('dsh-memory-spark-root'), '缺根类')
-  assert.ok(html.includes('dml-fx-scanlines') && html.includes('dml-fx-grid'), '缺装饰层')
-  assert.ok(html.includes('MEMORY'), '缺 HUD 标题')
-  // v3.16：打开即落在「缸中之脑」全览（默认 tab=brain），数据还在加载时画布/HUD 已在场，
-  // 不再先闪统计页的骨架行。
-  assert.ok(html.includes('brain-view'), 'loading 态默认应渲染缸中之脑视图')
-  assert.ok(html.includes('dml-brain-canvas'), '缺缸中之脑画布')
-  assert.ok(html.includes('dml-search'), '缺检索条')
+test('渲染树：设置只留配置维护，侧栏页面只负责记忆浏览', () => {
+  assert.deepEqual([...registrations.keys()], ['settings.section', 'sidebar.panellist', 'main'], '设置、侧栏图标与整页浏览各有一个座位')
+  assert.equal(registrations.get('sidebar.panellist').spec.id, 'dsh-memory-spark')
+  assert.equal(registrations.get('main').spec.key, 'dsh-memory-spark')
+
+  const settings = renderTree(fakeReact.createElement(registrations.get('settings.section').comp, {}))
+  const settingsHtml = JSON.stringify(settings)
+  assert.ok(settingsHtml.includes('dsh-memory-spark-root') && settingsHtml.includes('dml-fx-scanlines') && settingsHtml.includes('dml-fx-grid'), '缺根节点/装饰层')
+  assert.ok(settingsHtml.includes('dml-settings'), '设置入口渲染精简设置页')
+  for (const testId of ['dml-history-read', 'dml-guide-replay', 'open-root', 'adv-toggle']) assert.ok(findByTestId(settings, testId), `设置页缺 ${testId}`)
+  assert.ok(!settingsHtml.includes('dml-search') && !settingsHtml.includes('dml-brain-canvas') && !settingsHtml.includes('dml-tabs'), '设置页不渲染检索/全览/浏览标签')
+
+  const pageTree = renderTree(fakeReact.createElement(registrations.get('main').comp, {}))
+  const pageHtml = JSON.stringify(pageTree)
+  assert.ok(pageHtml.includes('dsh-memory-spark-root') && pageHtml.includes('dml-page'), '侧栏仍提供完整浏览页')
+  assert.ok(pageHtml.includes('brain-view') && pageHtml.includes('dml-brain-canvas'), '侧栏加载态即显示全览画布')
+  assert.ok(pageHtml.includes('dml-search') && pageHtml.includes('hud-counts'), '侧栏保留检索与记忆统计')
+  for (const forbidden of ['dml-settings', 'dml-foot', 'adv-toggle', 'open-root', 'dml-switch', 'move-root', 'dml-rootpath', 'dml-pkg', 'dml-vault', 'dml-history-read', 'dml-guide-replay']) {
+    assert.ok(!pageHtml.includes(forbidden), `侧栏页面不应出现配置/维护项 ${forbidden}`)
+  }
 })
 
 test('渲染树：空态/错误态/行组件独立可执行', () => {
@@ -313,15 +319,15 @@ test('t27：底栏结构 + 按钮统一 36×≥96 + 禁竖排 + 8px 网格（t35
   assert.ok(/\.dml-btn\[data-confirm="true"\], \.dml-btn\[data-on="true"\]/.test(src), '确认态/开启态样式一致')
 })
 
-test('t35：五 tab（缸中之脑/统计/概览/技能/知识）+ 默认缸中之脑 + roving tabindex', () => {
-  assert.ok(/const TAB_IDS = \['brain', 'stats', 'overview', 'skills', 'knowledge'\]/.test(src), '五个 tab id（缸中之脑第一、统计第二）')
+test('t35：六 tab（缸中之脑/统计/概览/技能/知识/已遗忘）+ 默认缸中之脑 + roving tabindex', () => {
+  assert.ok(/const TAB_IDS = \['brain', 'stats', 'overview', 'skills', 'knowledge', 'forgotten'\]/.test(src), '六个 tab id（缸中之脑第一、统计第二、已遗忘最后）')
   assert.ok(/role: 'tablist'/.test(src) && /role: 'tab'/.test(src), 'tablist/tab 语义')
   assert.ok(/aria-selected': tab === id/.test(src), 'aria-selected 跟随')
   assert.ok(/tabIndex: tab === id \? 0 : -1/.test(src), 'roving tabindex')
   assert.ok(/setTab\(next\)/.test(src), 'tab 可切换')
   assert.ok(/const \[tab, setTab\] = useState\('brain'\)/.test(src), '默认缸中之脑')
   assert.ok(/'tab\.stats': '统计'/.test(src), '中文「统计」文案')
-  assert.ok(/'tab\.overview': '概览'/.test(src) && /'tab\.skills': '技能'/.test(src) && /'tab\.knowledge': '知识'/.test(src), '中文 tab 文案')
+  assert.ok(/'tab\.overview': '概览'/.test(src) && /'tab\.skills': '技能'/.test(src) && /'tab\.knowledge': '知识'/.test(src) && /'tab\.forgotten': '已遗忘'/.test(src), '中文 tab 文案')
   assert.ok(/'tab\.overview': 'Overview'/.test(src), '英文 tab 文案')
   assert.ok(/\.dml-tab:focus-visible \{[\s\S]*?outline: 2px solid var\(--dml-accent\)/.test(src), 'focus-visible 可见')
 })
@@ -512,11 +518,11 @@ test('t42：筛选行减淡——28px 高/12px 字/8px 网格/淡描边/底部�
   assert.equal(pills[0].props['aria-selected'], true, '默认「全部」激活')
 })
 
-test('t42：TabBar 结构稳定（tabs testid + 三 tab）', () => {
+test('t42：TabBar 结构稳定（tabs testid + 六 tab）', () => {
   const { TabBar } = mod.__internals
   const tree = renderTree(fakeReact.createElement(TabBar, { tab: 'overview', onTab: () => {}, t: (k) => k }))
   assert.equal(tree.props['data-testid'], 'tabs', 'tab 容器 testid')
-  assert.equal(tree.children.length, 5, '五个 tab')
+  assert.equal(tree.children.length, 6, '六个 tab（新增手动遗忘恢复页）')
 })
 
 test('t40：知识 tab 顶部模式开关（high/draft）与待确认计数徽标', () => {
@@ -634,6 +640,168 @@ test('t48：没有 2d context 时引擎降级为 null 而不是抛错', () => {
     style: {}, dataset: {}
   }
   assert.equal(createBrainEngine(fakeCanvas, {}), null)
+})
+
+// ---- 设置精简 / 首次引导 / 主动读取历史记忆 ----
+const findByProp = (node, key, value) => {
+  if (!node || typeof node !== 'object') return null
+  if (Array.isArray(node)) { for (const n of node) { const r = findByProp(n, key, value); if (r) return r } return null }
+  if (node.props?.[key] === value) return node
+  for (const c of node.children || []) { const r = findByProp(c, key, value); if (r) return r }
+  return null
+}
+const allText = (node) => {
+  if (node == null || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(allText).join(' ')
+  return allText(node.children || [])
+}
+
+test('设置精简：配置/维护/引导都在设置页；侧栏页恢复浏览且不渲染配置', () => {
+  assert.ok(/!page \? h\(SettingsView/.test(src), '设置变体只渲染 SettingsView')
+  assert.ok(/page \? h\(HudHeader/.test(src) && /page \? h\(TabBar/.test(src) && /page && tab !== 'forgotten' \? h\(SearchBar/.test(src), 'HUD/Tab/搜索仅主页面（恢复页隐藏搜索框）')
+  assert.ok(/footer \? h\(FooterBar/.test(src), '高级维护只在设置页')
+  assert.ok(/h\(HistoryReadCard, \{ key: 'hr'/.test(src) && /h\(PackageSection, \{ key: 'pkg'/.test(src) && /h\(VaultSection, \{ key: 'vault'/.test(src), '设置页保留主动读取、记忆包与保险箱')
+  for (const name of ['settings.section', 'sidebar.panellist', 'main']) assert.ok(registrations.has(name), `缺少槽位 ${name}`)
+  let it = makeInteractive()
+  let tree = renderPanel(it)
+  assert.ok(findByTestId(tree, 'dml-settings'), '设置页有独立容器')
+  assert.ok(findByTestId(tree, 'dml-history-read') && findByTestId(tree, 'dml-guide-replay'), '历史读取与重播入口就在设置页')
+  assert.ok(findByTestId(tree, 'adv-toggle') && findByTestId(tree, 'open-root'), '维护诊断在设置页')
+  assert.equal(findByTestId(tree, 'dml-onboarding'), null, '状态未返回前不弹引导')
+
+  const browsed = renderTree(fakeReact.createElement(it.mod.__internals.MemoryPanel, { t: (k) => k, locale: {}, variant: 'page' }))
+  assert.ok(findByTestId(browsed, 'hud-counts') && findByTestId(browsed, 'tabs') && findByTestId(browsed, 'brain-view'), '侧栏页面显示统计、标签与全览')
+  for (const id of ['dml-settings', 'dml-history-read', 'dml-guide-replay', 'adv-toggle', 'open-root', 'move-root', 'dml-pkg', 'dml-vault']) {
+    assert.equal(findByTestId(browsed, id), null, `侧栏浏览页不应出现配置/维护项 ${id}`)
+  }
+})
+
+test('首次引导：首次打开记忆面板自动弹一次，关闭即持久完成', () => {
+  assert.ok(/if \(ob\.seen === false\) setOnboard\(\{ mode: 'first', step: 0 \}\)/.test(src), '未看过时打开记忆面板即自动弹出')
+  assert.ok(/onboardInitRef\.current/.test(src), '同一挂载只自动弹一次')
+  assert.ok(/api\('\/onboarding', \{ method: 'POST', body: \{ seen: true, choice \} \}\)/.test(src), '完成选择写回持久状态')
+  assert.ok(/if \(choice === 'read'\) await startHistoryRead\(mode === 'first'/.test(src), '首次选择读取后启动任务')
+})
+
+test('引导交互：四步可前进/后退，最后一步必须二选一后才可完成', () => {
+  const it = makeInteractive()
+  const events = []
+  const props = { t: (k) => k, mode: 'first', initialStep: 0, busy: false, onClose: () => events.push('close'), onFinish: (c) => events.push(c) }
+  const Guide = it.mod.__internals.OnboardingGuide
+  let tree = it.render(Guide, props)
+  assert.equal(findByTestId(tree, 'dml-onboarding').props['data-mode'], 'first')
+  assert.ok(allText(tree).includes('onb.0.title') && allText(tree).includes('onb.0.p3'), '首步展示用途与三条要点')
+  for (let i = 0; i < 3; i++) {
+    const next = findByProp(it.render(Guide, props), 'className', 'dml-btn primary')
+    assert.ok(next, '有下一步/完成按钮')
+    it.act(() => next.props.onClick())
+  }
+  tree = it.render(Guide, props)
+  assert.equal(findByTestId(tree, 'dml-onboarding').props['data-step'], 3)
+  assert.ok(allText(tree).includes('onb.3.read.t') && allText(tree).includes('onb.3.skip.t'), '末步给出读/不读两个选项')
+  const finishBefore = findByProp(tree, 'className', 'dml-btn primary')
+  assert.equal(finishBefore.props.disabled, true, '未选择不能完成')
+  const read = findByProp(tree, 'data-choice', 'read')
+  assert.ok(read && findByProp(tree, 'data-choice', 'skip'))
+  it.act(() => read.props.onClick())
+  tree = it.render(Guide, props)
+  const finish = findByProp(tree, 'className', 'dml-btn primary')
+  assert.equal(finish.props.disabled, false, '选择后可完成')
+  it.act(() => finish.props.onClick())
+  assert.deepEqual(events, ['read'], '只把选择交给上层；是否启动由 onFinish 决定')
+})
+
+test('历史读取卡：空闲/运行/成功/失败/中断状态与按钮语义', () => {
+  const { HistoryReadCard } = mod.__internals
+  const t = (k) => k
+  let started = 0
+  let idle = renderTree(fakeReact.createElement(HistoryReadCard, { t, history: { status: 'idle', active: false }, busy: false, onStart: () => { started++ }, onCancel: () => {} }))
+  assert.ok(allText(idle).includes('set.hr.status.idle'))
+  assert.equal(findByProp(idle, 'disabled', false)?.props?.className, 'dml-btn primary', '空闲时开始按钮可用')
+  findByProp(idle, 'className', 'dml-btn primary').props.onClick()
+  assert.equal(started, 1)
+
+  let running = renderTree(fakeReact.createElement(HistoryReadCard, { t, history: { status: 'running', active: true, total: 10, done: 4 }, busy: false, onStart: () => {}, onCancel: () => { started += 10 } }))
+  const bar = findByProp(running, 'role', 'progressbar')
+  assert.ok(bar && bar.props['aria-valuenow'] === 40, '进度 4/10 = 40%')
+  findByProp(running, 'className', 'dml-btn').props.onClick()
+  assert.equal(started, 11, '运行中按钮为停止读取')
+
+  let done = renderTree(fakeReact.createElement(HistoryReadCard, { t, history: { status: 'completed_with_errors', active: false, total: 2, done: 2, summary: { processed: 2, sessionsRead: 1, archivedOnly: 1, capabilitiesCreated: 2, capabilityBumps: 1, capabilitiesUnchanged: 1, capabilityFailures: 1, knowledgeCreated: 2, knowledgeActive: 1, knowledgeDrafts: 1, knowledgeSkipped: 1 } }, busy: false, onStart: () => {}, onCancel: () => {} }))
+  const ds = allText(done)
+  for (const k of ['set.hr.status.completed_with_errors', 'set.hr.capFailed', 'set.hr.bumped', 'set.hr.knowledgeSkipped', 'set.hr.knSplit']) assert.ok(ds.includes(k), `完成摘要含 ${k}`)
+  assert.ok(findByTestId(done, 'dml-history-stats') && findByTestId(done, 'dml-history-knowledge-split'))
+  assert.ok(allText(done).includes('set.hr.restart'), '有记录后按钮改为重新读取（可增量补齐）')
+
+  let dead = renderTree(fakeReact.createElement(HistoryReadCard, { t, history: { status: 'running', active: false }, busy: false, onStart: () => {}, onCancel: () => {} }))
+  assert.ok(allText(dead).includes('set.hr.status.interrupted') && !findByProp(dead, 'role', 'progressbar'), '无活任务时不转圈，如实报中断')
+})
+
+test('引导重播与主动读取入口都有持久化/i18n；轮询只在任务运行时开启', () => {
+  assert.ok(/onReplay: \(\) => setOnboard\(\{ mode: 'replay', step: 0 \}\)/.test(src), '重播只开界面，不重置首次标记')
+  assert.ok(/const historyActive = state\?\.historyRead\?\.active === true/.test(src) && /setInterval\(\(\) => \{ loadState\(\) \}, 600\)/.test(src), '运行时快轮询状态')
+  for (const k of ['set.hr.status.running', 'set.hr.note', 'onb.3.title', 'onb.finishRead', 'set.guide.replay']) {
+    assert.ok(dicts.zh[k] && dicts.en[k], `中英文案 ${k}`)
+  }
+})
+
+test('本地化插值：页码、进度与统计占位符必须被替换，未知变量保持原样', () => {
+  const { interpolateMessage } = mod.__internals
+  assert.equal(interpolateMessage('MEMORY · 第 {i} / {n} 步', { i: 1, n: 4 }), 'MEMORY · 第 1 / 4 步')
+  assert.equal(interpolateMessage('正在读取 {done} / {total}', { done: 3, total: 12 }), '正在读取 3 / 12')
+  assert.equal(interpolateMessage('提升已有能力 {n} 个', { n: 0 }), '提升已有能力 0 个')
+  assert.equal(interpolateMessage('keep {unknown}', { n: 1 }), 'keep {unknown}')
+  assert.equal(interpolateMessage('plain', null), 'plain')
+  assert.ok(src.includes('if (params && typeof text === \'string\') text = interpolateMessage(text, params)'), 'apply 的 t 必须应用插值')
+})
+
+test('手动遗忘 UI：详情先确认后调用，仅单条对象开放；恢复页展示条目并回调恢复', async () => {
+  const it = makeInteractive()
+  const { DetailDrawer, ForgottenView } = it.mod.__internals
+  const called = []
+  const hit = { id: 'pref-abc123', kind: 'pref', title: '一条偏好' }
+  const props = { hit, detail: { title: '一条偏好', content: '待剔除', meta: { triggers: ['x'] } }, loading: false, onClose: () => {}, onReveal: () => {}, t: (k) => k, onForget: async (h) => { called.push(h.id); return true } }
+  let tree = it.render(DetailDrawer, props)
+  assert.ok(findByTestId(tree, 'drawer-forget-action') && findByTestId(tree, 'forget-item'), '详情底部有手动遗忘入口')
+  assert.equal(findByTestId(tree, 'forget-confirm'), null, '未点击前不显示确认')
+  it.act(() => findByTestId(tree, 'forget-item').props.onClick())
+  tree = it.render(DetailDrawer, props)
+  assert.ok(findByTestId(tree, 'forget-confirm') && findByTestId(tree, 'forget-cancel'), '第一下只展开二次确认')
+  assert.equal(called.length, 0, '展示确认不能直接遗忘')
+  assert.ok(allText(tree).includes('forget.confirmTitle') && allText(tree).includes('forget.confirmDesc'))
+  await findByTestId(tree, 'forget-confirm').props.onClick()
+  assert.deepEqual(called, ['pref-abc123'])
+  // 卷宗导览/话题投影不是单条可遗忘对象，不开放危险按钮
+  const grouped = it.render(DetailDrawer, { ...props, hit: { id: 'ds-abcdef', kind: 'ep', title: '卷宗' } })
+  assert.equal(findByTestId(grouped, 'drawer-forget-action'), null)
+  const topic = it.render(DetailDrawer, { ...props, hit: { id: 'ep-abc123#t0', kind: 'ep', title: '话题' } })
+  assert.equal(findByTestId(topic, 'drawer-forget-action'), null)
+
+  let restored = null
+  const view = renderTree(fakeReact.createElement(ForgottenView, {
+    items: [{ id: 'ep-dirty01', kind: 'ep', title: '待剔情节', forgottenAt: '2026-12-21T06:00:00.000Z' }],
+    loading: false, busyId: null, onRestore: (item) => { restored = item.id }, t: (k) => k
+  }))
+  assert.equal(view.props['data-testid'], 'forgotten-view')
+  assert.ok(allText(view).includes('待剔情节') && allText(view).includes('forgotten.note'))
+  findByTestId(view, 'restore-ep-dirty01').props.onClick()
+  assert.equal(restored, 'ep-dirty01')
+  const empty = renderTree(fakeReact.createElement(ForgottenView, { items: [], loading: false, busyId: null, onRestore: () => {}, t: (k) => k }))
+  assert.ok(allText(empty).includes('forgotten.empty'))
+})
+
+test('手动遗忘 UI：中英文案齐全，六 tab 包含已遗忘，遗忘/恢复都接 /forget 并刷新', () => {
+  for (const k of ['tab.forgotten', 'forget.button', 'forget.confirmTitle', 'forget.confirmDesc', 'forget.epScope', 'forget.confirmBtn', 'forget.done', 'forgotten.hint', 'forgotten.empty', 'forgotten.restore', 'forgotten.restored', 'forgotten.note']) {
+    assert.ok(dicts.zh[k] && dicts.en[k], `中英文案 ${k}`)
+  }
+  assert.ok(/api\('\/forget', \{ method: 'POST', body: \{ action: 'forget', id: hit.id, confirm: true \} \}\)/.test(src), 'UI 遗忘带 confirm 调统一端点')
+  assert.ok(/api\('\/forget', \{ method: 'POST', body: \{ action: 'restore', id: item.id \} \}\)/.test(src), '恢复走同一端点')
+  assert.ok(/setHits\(\(cur\) => cur\.filter\(\(x\) => x\.id !== hit\.id\)\)/.test(src), '成功后立即移出当前检索结果')
+  assert.ok(/tab !== 'forgotten' \? h\(SearchBar/.test(src) && /tab === 'forgotten' \? h\(ForgottenView/.test(src), '恢复页用自己的列表与恢复操作')
+  const { TabBar } = mod.__internals
+  const tabs = renderTree(fakeReact.createElement(TabBar, { tab: 'forgotten', onTab: () => {}, t: (k) => dicts.zh[k] || k }))
+  assert.ok(tabs.children.some((x) => allText(x).includes('已遗忘')), 'TabBar 显示已遗忘入口')
 })
 
 const failed = results.filter(([s]) => s === 'FAIL')
