@@ -1,0 +1,1121 @@
+{
+  "baseline": [
+    {
+      "query": "下个月要跨城搬去杭州怎么安排比较稳妥？另外我平时喝咖啡喜欢什么口味？",
+      "expected": [
+        "ep-move-hangzhou",
+        "pref-coffee"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "下个月要跨城搬去杭州怎么安排比较稳妥",
+          "我平时喝咖啡喜欢什么口味"
+        ]
+      },
+      "ids": [
+        "ep-move-hangzhou"
+      ],
+      "recalled": [
+        "ep-move-hangzhou"
+      ],
+      "extra": [],
+      "ms": 4.29,
+      "why": {
+        "ep-move-hangzhou": {
+          "score": 14,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      }
+    },
+    {
+      "query": "改配置前怕改坏要留什么退路？同时帮我看看周报要导出成Word怎么做。",
+      "expected": [
+        "pref-snapshot",
+        "cap-weekly-doc"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "改配置前怕改坏要留什么退路",
+          "帮我看看周报要导出成Word怎么做"
+        ]
+      },
+      "ids": [
+        "pref-snapshot",
+        "cap-weekly-doc",
+        "cap-safe-json-edit"
+      ],
+      "recalled": [
+        "pref-snapshot",
+        "cap-weekly-doc"
+      ],
+      "extra": [
+        "cap-safe-json-edit"
+      ],
+      "ms": 5.198,
+      "why": {
+        "pref-snapshot": {
+          "score": 13,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        },
+        "cap-weekly-doc": {
+          "score": 10,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        },
+        "cap-safe-json-edit": {
+          "score": 3,
+          "why": {
+            "triggerHits": 1,
+            "titleHits": 0,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      }
+    },
+    {
+      "query": "多肉烂根叶片发软怎么办？另外检索评测怎么避免同源偏差？",
+      "expected": [
+        "ep-succulent-root",
+        "kn-rag-leakage"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "多肉烂根叶片发软怎么办",
+          "检索评测怎么避免同源偏差"
+        ]
+      },
+      "ids": [
+        "ep-succulent-root",
+        "kn-rag-leakage"
+      ],
+      "recalled": [
+        "ep-succulent-root",
+        "kn-rag-leakage"
+      ],
+      "extra": [],
+      "ms": 6.275,
+      "why": {
+        "ep-succulent-root": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        },
+        "kn-rag-leakage": {
+          "score": 20,
+          "why": {
+            "triggerHits": 2,
+            "domainHits": 1,
+            "classHits": 2,
+            "titleHits": 6,
+            "paramHits": 0,
+            "tagHits": 2
+          }
+        }
+      }
+    },
+    {
+      "query": "React首屏请求串行怎么优化？另外安装JavaScript依赖用npm还是pnpm？",
+      "expected": [
+        "ep-react-waterfall",
+        "pref-pnpm"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "React首屏请求串行怎么优化",
+          "安装JavaScript依赖用npm还是pnpm"
+        ]
+      },
+      "ids": [
+        "pref-pnpm",
+        "ep-react-waterfall"
+      ],
+      "recalled": [
+        "ep-react-waterfall",
+        "pref-pnpm"
+      ],
+      "extra": [],
+      "ms": 2.752,
+      "why": {
+        "pref-pnpm": {
+          "score": 12,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        },
+        "ep-react-waterfall": {
+          "score": 12,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      }
+    },
+    {
+      "query": "租房押金纠纷退租时房东乱扣怎么办？另外JSON文件应该用utf8编码吗？",
+      "expected": [
+        "ep-lease-deposit",
+        "pref-json",
+        "cap-safe-json-edit"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "租房押金纠纷退租时房东乱扣怎么办",
+          "JSON文件应该用utf8编码吗"
+        ]
+      },
+      "ids": [
+        "pref-json",
+        "ep-lease-deposit"
+      ],
+      "recalled": [
+        "ep-lease-deposit",
+        "pref-json"
+      ],
+      "extra": [],
+      "ms": 5.288,
+      "why": {
+        "pref-json": {
+          "score": 13,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        },
+        "ep-lease-deposit": {
+          "score": 20,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 5,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      }
+    },
+    {
+      "query": "K8s pod频繁重启探针失败；还有办公室打印机显示离线怎么处理？",
+      "expected": [
+        "ep-k8s-restart",
+        "ep-printer-offline"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "K8s pod频繁重启探针失败",
+          "办公室打印机显示离线怎么处理"
+        ]
+      },
+      "ids": [
+        "ep-k8s-restart",
+        "ep-printer-offline",
+        "ep-succulent-root"
+      ],
+      "recalled": [
+        "ep-k8s-restart",
+        "ep-printer-offline"
+      ],
+      "extra": [
+        "ep-succulent-root"
+      ],
+      "ms": 6.164,
+      "why": {
+        "ep-k8s-restart": {
+          "score": 21,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 5,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 2
+          }
+        },
+        "ep-printer-offline": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        },
+        "ep-succulent-root": {
+          "score": 4,
+          "why": {
+            "triggerHits": 0,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 2
+          }
+        }
+      }
+    },
+    {
+      "query": "git已经跟踪的文件怎么忽略规则，顺便路由器管理密码忘了怎么重置",
+      "expected": [
+        "ep-gitignore",
+        "ep-router-reset"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "git已经跟踪的文件怎么忽略规则",
+          "路由器管理密码忘了怎么重置"
+        ]
+      },
+      "ids": [
+        "ep-gitignore",
+        "ep-router-reset"
+      ],
+      "recalled": [
+        "ep-gitignore",
+        "ep-router-reset"
+      ],
+      "extra": [],
+      "ms": 2.494,
+      "why": {
+        "ep-gitignore": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 4,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        },
+        "ep-router-reset": {
+          "score": 16,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      }
+    },
+    {
+      "query": "给妈妈过生日想要惊喜？同时咖啡因会不会影响睡眠，我想改善作息。",
+      "expected": [
+        "ep-mom-birthday",
+        "kn-sleep-hygiene"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "给妈妈过生日想要惊喜",
+          "咖啡因会不会影响睡眠，我想改善作息"
+        ]
+      },
+      "ids": [
+        "ep-mom-birthday",
+        "kn-sleep-hygiene"
+      ],
+      "recalled": [
+        "ep-mom-birthday",
+        "kn-sleep-hygiene"
+      ],
+      "extra": [],
+      "ms": 4.423,
+      "why": {
+        "ep-mom-birthday": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        },
+        "kn-sleep-hygiene": {
+          "score": 14,
+          "why": {
+            "triggerHits": 3,
+            "domainHits": 2,
+            "classHits": 2,
+            "titleHits": 1,
+            "paramHits": 0,
+            "tagHits": 0
+          }
+        }
+      }
+    },
+    {
+      "query": "帮我做幻灯片给客户演示，另外Excel多个表合并去重保留最新",
+      "expected": [
+        "cap-deck-export",
+        "ep-excel-dedupe"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "帮我做幻灯片给客户演示",
+          "Excel多个表合并去重保留最新"
+        ]
+      },
+      "ids": [
+        "ep-excel-dedupe",
+        "cap-deck-export"
+      ],
+      "recalled": [
+        "cap-deck-export",
+        "ep-excel-dedupe"
+      ],
+      "extra": [],
+      "ms": 3.314,
+      "why": {
+        "ep-excel-dedupe": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        },
+        "cap-deck-export": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      }
+    },
+    {
+      "query": "明天要面试了，紧张得睡不着怎么办？另外后端面试怎么复盘",
+      "expected": [
+        "kn-sleep-hygiene",
+        "ep-interview-review"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "明天要面试了，紧张得睡不着怎么办",
+          "后端面试怎么复盘"
+        ]
+      },
+      "ids": [
+        "ep-interview-review"
+      ],
+      "recalled": [
+        "ep-interview-review"
+      ],
+      "extra": [],
+      "ms": 4.868,
+      "why": {
+        "ep-interview-review": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      }
+    },
+    {
+      "query": "阳台上番茄黄叶有小飞虫怎么办，另外忘记路由器管理密码怎么重置",
+      "expected": [
+        "ep-tomato-leaves",
+        "ep-router-reset"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "阳台上番茄黄叶有小飞虫怎么办",
+          "忘记路由器管理密码怎么重置"
+        ]
+      },
+      "ids": [
+        "ep-router-reset",
+        "ep-tomato-leaves"
+      ],
+      "recalled": [
+        "ep-tomato-leaves",
+        "ep-router-reset"
+      ],
+      "extra": [],
+      "ms": 5.717,
+      "why": {
+        "ep-router-reset": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        },
+        "ep-tomato-leaves": {
+          "score": 17,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 4,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      }
+    }
+  ],
+  "multiIntent": [
+    {
+      "query": "下个月要跨城搬去杭州怎么安排比较稳妥？另外我平时喝咖啡喜欢什么口味？",
+      "expected": [
+        "ep-move-hangzhou",
+        "pref-coffee"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "下个月要跨城搬去杭州怎么安排比较稳妥",
+          "我平时喝咖啡喜欢什么口味"
+        ]
+      },
+      "ids": [
+        "pref-coffee",
+        "ep-move-hangzhou"
+      ],
+      "recalled": [
+        "ep-move-hangzhou",
+        "pref-coffee"
+      ],
+      "extra": [],
+      "ms": 8.943,
+      "why": {
+        "pref-coffee": {
+          "score": 5,
+          "why": {
+            "triggerHits": 1,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 1
+        },
+        "ep-move-hangzhou": {
+          "score": 14,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          },
+          "intentPart": 0
+        }
+      }
+    },
+    {
+      "query": "改配置前怕改坏要留什么退路？同时帮我看看周报要导出成Word怎么做。",
+      "expected": [
+        "pref-snapshot",
+        "cap-weekly-doc"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "改配置前怕改坏要留什么退路",
+          "帮我看看周报要导出成Word怎么做"
+        ]
+      },
+      "ids": [
+        "pref-snapshot",
+        "cap-weekly-doc"
+      ],
+      "recalled": [
+        "pref-snapshot",
+        "cap-weekly-doc"
+      ],
+      "extra": [],
+      "ms": 8.403,
+      "why": {
+        "pref-snapshot": {
+          "score": 13,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          },
+          "intentPart": 0
+        },
+        "cap-weekly-doc": {
+          "score": 10,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "多肉烂根叶片发软怎么办？另外检索评测怎么避免同源偏差？",
+      "expected": [
+        "ep-succulent-root",
+        "kn-rag-leakage"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "多肉烂根叶片发软怎么办",
+          "检索评测怎么避免同源偏差"
+        ]
+      },
+      "ids": [
+        "ep-succulent-root",
+        "kn-rag-leakage"
+      ],
+      "recalled": [
+        "ep-succulent-root",
+        "kn-rag-leakage"
+      ],
+      "extra": [],
+      "ms": 6.073,
+      "why": {
+        "ep-succulent-root": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 0
+        },
+        "kn-rag-leakage": {
+          "score": 20,
+          "why": {
+            "triggerHits": 2,
+            "domainHits": 1,
+            "classHits": 2,
+            "titleHits": 6,
+            "paramHits": 0,
+            "tagHits": 2
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "React首屏请求串行怎么优化？另外安装JavaScript依赖用npm还是pnpm？",
+      "expected": [
+        "ep-react-waterfall",
+        "pref-pnpm"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "React首屏请求串行怎么优化",
+          "安装JavaScript依赖用npm还是pnpm"
+        ]
+      },
+      "ids": [
+        "pref-pnpm",
+        "ep-react-waterfall"
+      ],
+      "recalled": [
+        "ep-react-waterfall",
+        "pref-pnpm"
+      ],
+      "extra": [],
+      "ms": 11.587,
+      "why": {
+        "pref-pnpm": {
+          "score": 12,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          },
+          "intentPart": 1
+        },
+        "ep-react-waterfall": {
+          "score": 11,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 0
+        }
+      }
+    },
+    {
+      "query": "租房押金纠纷退租时房东乱扣怎么办？另外JSON文件应该用utf8编码吗？",
+      "expected": [
+        "ep-lease-deposit",
+        "pref-json",
+        "cap-safe-json-edit"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "租房押金纠纷退租时房东乱扣怎么办",
+          "JSON文件应该用utf8编码吗"
+        ]
+      },
+      "ids": [
+        "pref-json",
+        "ep-lease-deposit",
+        "cap-safe-json-edit"
+      ],
+      "recalled": [
+        "ep-lease-deposit",
+        "pref-json",
+        "cap-safe-json-edit"
+      ],
+      "extra": [],
+      "ms": 9.378,
+      "why": {
+        "pref-json": {
+          "score": 13,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 1
+        },
+        "ep-lease-deposit": {
+          "score": 20,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 5,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          },
+          "intentPart": 0
+        },
+        "cap-safe-json-edit": {
+          "score": 7,
+          "why": {
+            "triggerHits": 1,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "K8s pod频繁重启探针失败；还有办公室打印机显示离线怎么处理？",
+      "expected": [
+        "ep-k8s-restart",
+        "ep-printer-offline"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "K8s pod频繁重启探针失败",
+          "办公室打印机显示离线怎么处理"
+        ]
+      },
+      "ids": [
+        "ep-k8s-restart",
+        "ep-printer-offline",
+        "ep-succulent-root"
+      ],
+      "recalled": [
+        "ep-k8s-restart",
+        "ep-printer-offline"
+      ],
+      "extra": [
+        "ep-succulent-root"
+      ],
+      "ms": 8.837,
+      "why": {
+        "ep-k8s-restart": {
+          "score": 21,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 5,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 2
+          },
+          "intentPart": 0
+        },
+        "ep-printer-offline": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          },
+          "intentPart": 1
+        },
+        "ep-succulent-root": {
+          "score": 4,
+          "why": {
+            "triggerHits": 0,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 2
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "git已经跟踪的文件怎么忽略规则，顺便路由器管理密码忘了怎么重置",
+      "expected": [
+        "ep-gitignore",
+        "ep-router-reset"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "git已经跟踪的文件怎么忽略规则",
+          "路由器管理密码忘了怎么重置"
+        ]
+      },
+      "ids": [
+        "ep-gitignore",
+        "ep-router-reset"
+      ],
+      "recalled": [
+        "ep-gitignore",
+        "ep-router-reset"
+      ],
+      "extra": [],
+      "ms": 6.624,
+      "why": {
+        "ep-gitignore": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 4,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          },
+          "intentPart": 0
+        },
+        "ep-router-reset": {
+          "score": 16,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "给妈妈过生日想要惊喜？同时咖啡因会不会影响睡眠，我想改善作息。",
+      "expected": [
+        "ep-mom-birthday",
+        "kn-sleep-hygiene"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "给妈妈过生日想要惊喜",
+          "咖啡因会不会影响睡眠，我想改善作息"
+        ]
+      },
+      "ids": [
+        "ep-mom-birthday",
+        "kn-sleep-hygiene"
+      ],
+      "recalled": [
+        "ep-mom-birthday",
+        "kn-sleep-hygiene"
+      ],
+      "extra": [],
+      "ms": 5.378,
+      "why": {
+        "ep-mom-birthday": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 0
+        },
+        "kn-sleep-hygiene": {
+          "score": 14,
+          "why": {
+            "triggerHits": 3,
+            "domainHits": 2,
+            "classHits": 2,
+            "titleHits": 1,
+            "paramHits": 0,
+            "tagHits": 0
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "帮我做幻灯片给客户演示，另外Excel多个表合并去重保留最新",
+      "expected": [
+        "cap-deck-export",
+        "ep-excel-dedupe"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "帮我做幻灯片给客户演示",
+          "Excel多个表合并去重保留最新"
+        ]
+      },
+      "ids": [
+        "ep-excel-dedupe",
+        "cap-deck-export"
+      ],
+      "recalled": [
+        "cap-deck-export",
+        "ep-excel-dedupe"
+      ],
+      "extra": [],
+      "ms": 10.081,
+      "why": {
+        "ep-excel-dedupe": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          },
+          "intentPart": 1
+        },
+        "cap-deck-export": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 0
+        }
+      }
+    },
+    {
+      "query": "明天要面试了，紧张得睡不着怎么办？另外后端面试怎么复盘",
+      "expected": [
+        "kn-sleep-hygiene",
+        "ep-interview-review"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "明天要面试了，紧张得睡不着怎么办",
+          "后端面试怎么复盘"
+        ]
+      },
+      "ids": [
+        "ep-interview-review"
+      ],
+      "recalled": [
+        "ep-interview-review"
+      ],
+      "extra": [],
+      "ms": 8.207,
+      "why": {
+        "ep-interview-review": {
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 1
+        }
+      }
+    },
+    {
+      "query": "阳台上番茄黄叶有小飞虫怎么办，另外忘记路由器管理密码怎么重置",
+      "expected": [
+        "ep-tomato-leaves",
+        "ep-router-reset"
+      ],
+      "plan": {
+        "multi": true,
+        "parts": [
+          "阳台上番茄黄叶有小飞虫怎么办",
+          "忘记路由器管理密码怎么重置"
+        ]
+      },
+      "ids": [
+        "ep-router-reset",
+        "ep-tomato-leaves"
+      ],
+      "recalled": [
+        "ep-tomato-leaves",
+        "ep-router-reset"
+      ],
+      "extra": [],
+      "ms": 10.681,
+      "why": {
+        "ep-router-reset": {
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          },
+          "intentPart": 1
+        },
+        "ep-tomato-leaves": {
+          "score": 17,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 4,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          },
+          "intentPart": 0
+        }
+      }
+    }
+  ],
+  "baselineSummary": {
+    "queries": 11,
+    "expected": 23,
+    "recalled": 20,
+    "hitRate": 0.8696,
+    "injected": 22,
+    "precision": 0.9091,
+    "medianMs": 4.868
+  },
+  "multiIntentSummary": {
+    "queries": 11,
+    "expected": 23,
+    "recalled": 22,
+    "hitRate": 0.9565,
+    "injected": 23,
+    "precision": 0.9565,
+    "medianMs": 8.837
+  }
+}

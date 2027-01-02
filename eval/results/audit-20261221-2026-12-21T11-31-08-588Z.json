@@ -1,0 +1,1775 @@
+{
+  "schema": 1,
+  "label": "audit-20261221",
+  "generatedAt": "2026-12-21T11:31:08.588Z",
+  "corpus": "memory-lite effective-recall regression v1",
+  "caveat": "Synthetic engineering regression with author-defined labels, not an independent human-blind benchmark. Latency is single-process descriptive only. Tokens are chars/4 estimates, not tokenizer counts. Extra hits may include genuinely useful supporting evidence not anticipated by single-gold labels.",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "release": "10.0.26300",
+    "cpus": 22,
+    "model": "Intel(R) Core(TM) Ultra 9 185H"
+  },
+  "versions": {
+    "plugin": "1.5.0",
+    "fixtureSchema": 1,
+    "fixtureSha256": "9e46e58f4a8d659c2cd87de5905065d13c0dba4b915f12a65f050dd2a02883d2",
+    "sourceSha256": "fd3eb6247402620f76534effd8099b22eaafca603c6bdef23da4a6f7378afb8e",
+    "sourceHashScope": "SHA-256 of sorted lib/*.js filename+content hashes"
+  },
+  "config": {
+    "trackReuse": false,
+    "recallDedupe": false,
+    "includeDrafts": false,
+    "semanticEnabled": false,
+    "rerankEnabled": false,
+    "now": "2026-12-20T12:00:00.000Z",
+    "profileDigest": true,
+    "routeRatio": 0.5,
+    "threshold": 3,
+    "thresholdCap": 3,
+    "thresholdKn": 3,
+    "maxChars": 1600,
+    "maxEpisodes": 5,
+    "maxKn": 2,
+    "evidenceMinTokens": 2,
+    "evidenceAsciiSingle": true
+  },
+  "summary": {
+    "queries": 44,
+    "positives": 33,
+    "negatives": 11,
+    "hitAt1": 0.8788,
+    "hitAt3": 0.8788,
+    "hitAt5": 0.8788,
+    "mrr": 0.8788,
+    "falseInjectionRate": 0,
+    "forbiddenLeakage": 0,
+    "microPrecision": 0.9688,
+    "relevantInjected": 31,
+    "totalInjected": 32,
+    "extraInjected": 1,
+    "avgInjectedTokens": 38.8636,
+    "medianLatencyMs": 3.138
+  },
+  "categories": {
+    "lexical": {
+      "queries": 25,
+      "positives": 25,
+      "negatives": 0,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt5": 1,
+      "mrr": 1,
+      "falseInjectionRate": null,
+      "forbiddenLeakage": 0,
+      "microPrecision": 1,
+      "relevantInjected": 27,
+      "totalInjected": 27,
+      "extraInjected": 0,
+      "avgInjectedTokens": 57.8,
+      "medianLatencyMs": 4.294
+    },
+    "paraphrase": {
+      "queries": 6,
+      "positives": 6,
+      "negatives": 0,
+      "hitAt1": 0.5,
+      "hitAt3": 0.5,
+      "hitAt5": 0.5,
+      "mrr": 0.5,
+      "falseInjectionRate": null,
+      "forbiddenLeakage": 0,
+      "microPrecision": 0.75,
+      "relevantInjected": 3,
+      "totalInjected": 4,
+      "extraInjected": 1,
+      "avgInjectedTokens": 36,
+      "medianLatencyMs": 3.069
+    },
+    "negative": {
+      "queries": 7,
+      "positives": 0,
+      "negatives": 7,
+      "hitAt1": null,
+      "hitAt3": null,
+      "hitAt5": null,
+      "mrr": null,
+      "falseInjectionRate": 0,
+      "forbiddenLeakage": 0,
+      "microPrecision": null,
+      "relevantInjected": 0,
+      "totalInjected": 0,
+      "extraInjected": 0,
+      "avgInjectedTokens": 0,
+      "medianLatencyMs": 2.461
+    },
+    "confusion": {
+      "queries": 3,
+      "positives": 1,
+      "negatives": 2,
+      "hitAt1": 0,
+      "hitAt3": 0,
+      "hitAt5": 0,
+      "mrr": 0,
+      "falseInjectionRate": 0,
+      "forbiddenLeakage": 0,
+      "microPrecision": null,
+      "relevantInjected": 0,
+      "totalInjected": 0,
+      "extraInjected": 0,
+      "avgInjectedTokens": 0,
+      "medianLatencyMs": 3.359
+    },
+    "consistency": {
+      "queries": 3,
+      "positives": 1,
+      "negatives": 2,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt5": 1,
+      "mrr": 1,
+      "falseInjectionRate": 0,
+      "forbiddenLeakage": 0,
+      "microPrecision": 1,
+      "relevantInjected": 1,
+      "totalInjected": 1,
+      "extraInjected": 0,
+      "avgInjectedTokens": 16.3333,
+      "medianLatencyMs": 2.839
+    }
+  },
+  "details": [
+    {
+      "id": "q01",
+      "category": "lexical",
+      "query": "京都赏樱住哪里比较方便",
+      "expected": [
+        "ep-kyoto-sakura"
+      ],
+      "note": "同类标题、触发词命中",
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 208,
+      "tokenEstimate": 52,
+      "latencyMs": 4.446,
+      "hits": [
+        {
+          "id": "ep-kyoto-sakura",
+          "kind": "ep",
+          "title": "京都赏樱行程",
+          "score": 8,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-kyoto-sakura] 京都赏樱行程 ｜需求：规划京都春季赏樱路线，住岚山附近并预留一天去奈良；结论：安排关西机场入境，岚山两天、奈良一天。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q02",
+      "category": "lexical",
+      "query": "sqlite数据库怎么做每日备份",
+      "expected": [
+        "ep-sqlite-backup",
+        "kn-sqlite-wal"
+      ],
+      "note": "同一主题允许两条有效证据",
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 2,
+      "relevantCount": 2,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 378,
+      "tokenEstimate": 95,
+      "latencyMs": 3.1,
+      "hits": [
+        {
+          "id": "ep-sqlite-backup",
+          "kind": "ep",
+          "title": "SQLite备份脚本排查",
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 2
+          }
+        },
+        {
+          "id": "kn-sqlite-wal",
+          "kind": "kn",
+          "title": "SQLite WAL的使用条件",
+          "score": 13,
+          "why": {
+            "triggerHits": 1,
+            "domainHits": 3,
+            "classHits": 2,
+            "titleHits": 1,
+            "paramHits": 0,
+            "tagHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 2 条记忆（其中 情节 1 条 · 知识 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-sqlite-backup] SQLite备份脚本排查 ｜需求：给本地笔记数据库写每日备份并验证能否恢复；结论：用sqlite3 backup命令生成快照，保留七天并定期恢复演练。\n\n### 领域知识（方法与权重）\n- [kn-sqlite-wal] 数据库 / 备份与并发 ｜事实 #数据库 ｜v1 ｜ ｜权重：适用范围 1.00\n  ↳ 复用提示：先 memory_read id=kn-sqlite-wal 看 method/promptSnippet，再开工",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q03",
+      "category": "lexical",
+      "query": "React首屏请求串行怎么优化",
+      "expected": [
+        "ep-react-waterfall"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 217,
+      "tokenEstimate": 55,
+      "latencyMs": 2.869,
+      "hits": [
+        {
+          "id": "ep-react-waterfall",
+          "kind": "ep",
+          "title": "修复React瀑布请求",
+          "score": 11,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-react-waterfall] 修复React瀑布请求 ｜需求：页面首屏出现串行请求导致加载慢；结论：把用户资料与订单查询并发发起，合并依赖请求，首屏等待下降。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q04",
+      "category": "lexical",
+      "query": "阳台上番茄黄叶有小飞虫怎么办",
+      "expected": [
+        "ep-tomato-leaves"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 206,
+      "tokenEstimate": 52,
+      "latencyMs": 3.055,
+      "hits": [
+        {
+          "id": "ep-tomato-leaves",
+          "kind": "ep",
+          "title": "阳台番茄黄叶",
+          "score": 17,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 4,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-tomato-leaves] 阳台番茄黄叶 ｜需求：盆栽番茄底部叶子发黄还有小飞虫；结论：控制浇水频率、改善通风，悬挂黄色粘虫板并剪掉病叶。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q05",
+      "category": "lexical",
+      "query": "安装JavaScript依赖用npm还是pnpm",
+      "expected": [
+        "pref-pnpm"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 220,
+      "tokenEstimate": 55,
+      "latencyMs": 2.838,
+      "hits": [
+        {
+          "id": "pref-pnpm",
+          "kind": "pref",
+          "title": "JavaScript包管理器",
+          "score": 12,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 偏好 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-pnpm] JavaScript包管理器 ｜trigger: pnpm,包管理器,安装依赖 ｜JavaScript依赖一律用 pnpm 安装，不用 npm 或 yarn。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q06",
+      "category": "lexical",
+      "query": "改配置之前要留什么退路怕改坏",
+      "expected": [
+        "pref-snapshot"
+      ],
+      "note": "改坏/退路不是原触发词",
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 197,
+      "tokenEstimate": 50,
+      "latencyMs": 4.6,
+      "hits": [
+        {
+          "id": "pref-snapshot",
+          "kind": "pref",
+          "title": "改配置前先留退路",
+          "score": 13,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 偏好 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-snapshot] 改配置前先留退路 ｜trigger: 改配置,快照,回滚 ｜改配置或插件前先做可回滚快照，改坏立即回退。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q07",
+      "category": "lexical",
+      "query": "你会不会准备卸载我不常用的插件",
+      "expected": [
+        "pref-plugin-retention"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 219,
+      "tokenEstimate": 55,
+      "latencyMs": 4.412,
+      "hits": [
+        {
+          "id": "pref-plugin-retention",
+          "kind": "pref",
+          "title": "不擅自精简插件",
+          "score": 8,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 偏好 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-plugin-retention] 不擅自精简插件 ｜trigger: 精简插件,卸载插件,删除插件 ｜保留当前插件，不要因使用率低就建议删除；只有用户明确要求才卸载。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q08",
+      "category": "lexical",
+      "query": "后端面试怎么复盘",
+      "expected": [
+        "ep-interview-review"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 216,
+      "tokenEstimate": 54,
+      "latencyMs": 2.754,
+      "hits": [
+        {
+          "id": "ep-interview-review",
+          "kind": "ep",
+          "title": "后端面试复盘",
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-interview-review] 后端面试复盘 ｜需求：准备后端工程师面试，重点复习数据库索引和并发；结论：用项目经历准备STAR案例，补足事务隔离级别知识。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q09",
+      "category": "lexical",
+      "query": "给妈妈过生日想要惊喜",
+      "expected": [
+        "ep-mom-birthday"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 203,
+      "tokenEstimate": 51,
+      "latencyMs": 2.56,
+      "hits": [
+        {
+          "id": "ep-mom-birthday",
+          "kind": "ep",
+          "title": "妈妈生日惊喜",
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-mom-birthday] 妈妈生日惊喜 ｜需求：给妈妈准备五十岁生日惊喜，预算八百元；结论：订低糖蛋糕和鲜花，邀请亲友录制祝福视频。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q10",
+      "category": "lexical",
+      "query": "租房押金纠纷退租时房东乱扣怎么办",
+      "expected": [
+        "ep-lease-deposit"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 205,
+      "tokenEstimate": 52,
+      "latencyMs": 5.245,
+      "hits": [
+        {
+          "id": "ep-lease-deposit",
+          "kind": "ep",
+          "title": "租房押金纠纷",
+          "score": 20,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 5,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-lease-deposit] 租房押金纠纷 ｜需求：退租时房东以墙面污渍扣全部押金；结论：对照入住照片与合同，协商只承担清洁费并书面留证。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q11",
+      "category": "lexical",
+      "query": "K8s pod频繁重启探针失败",
+      "expected": [
+        "ep-k8s-restart"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 211,
+      "tokenEstimate": 53,
+      "latencyMs": 4.859,
+      "hits": [
+        {
+          "id": "ep-k8s-restart",
+          "kind": "ep",
+          "title": "K8s Pod频繁重启",
+          "score": 21,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 5,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 2
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-k8s-restart] K8s Pod频繁重启 ｜需求：集群里的容器反复重启且探针失败；结论：查看describe事件，修正内存限额与就绪探针超时。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q12",
+      "category": "lexical",
+      "query": "Excel多个表合并去重保留最新",
+      "expected": [
+        "ep-excel-dedupe"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 220,
+      "tokenEstimate": 55,
+      "latencyMs": 2.939,
+      "hits": [
+        {
+          "id": "ep-excel-dedupe",
+          "kind": "ep",
+          "title": "Excel合并表去重",
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-excel-dedupe] Excel合并表去重 ｜需求：把多个门店日报合并并去掉重复订单，保留最新更新时间；结论：先纵向合并，按订单号排序去重取末条，再用透视表汇总。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q13",
+      "category": "lexical",
+      "query": "办公室打印机显示离线",
+      "expected": [
+        "ep-printer-offline"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 211,
+      "tokenEstimate": 53,
+      "latencyMs": 5.554,
+      "hits": [
+        {
+          "id": "ep-printer-offline",
+          "kind": "ep",
+          "title": "局域网打印机离线",
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-printer-offline] 局域网打印机离线 ｜需求：办公室网络打印机显示离线无法打印；结论：固定打印机IP，重启打印队列并重新添加TCP端口。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q14",
+      "category": "lexical",
+      "query": "忘记路由器管理密码怎么重置",
+      "expected": [
+        "ep-router-reset"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 212,
+      "tokenEstimate": 53,
+      "latencyMs": 5.446,
+      "hits": [
+        {
+          "id": "ep-router-reset",
+          "kind": "ep",
+          "title": "家庭路由器重置",
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-router-reset] 家庭路由器重置 ｜需求：忘记路由器管理密码需要重新设置并恢复上网；结论：长按复位键，按运营商方式配置宽带账号，更新无线密码。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q15",
+      "category": "lexical",
+      "query": "git已经跟踪的文件怎么忽略规则",
+      "expected": [
+        "ep-gitignore"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 221,
+      "tokenEstimate": 56,
+      "latencyMs": 2.617,
+      "hits": [
+        {
+          "id": "ep-gitignore",
+          "kind": "ep",
+          "title": "Git忽略规则不生效",
+          "score": 18,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 4,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-gitignore] Git忽略规则不生效 ｜需求：已经提交的日志文件加入忽略规则后仍被打包；结论：用git rm --cached移出跟踪，再补规则并检查全局忽略文件。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q16",
+      "category": "lexical",
+      "query": "多肉烂根叶片发软怎么办",
+      "expected": [
+        "ep-succulent-root"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 204,
+      "tokenEstimate": 51,
+      "latencyMs": 2.581,
+      "hits": [
+        {
+          "id": "ep-succulent-root",
+          "kind": "ep",
+          "title": "多肉烂根处理",
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-succulent-root] 多肉烂根处理 ｜需求：办公室多肉叶片透明化发软；结论：立即停水脱盆，剪掉腐根晾干后换颗粒土，恢复散射光。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q17",
+      "category": "lexical",
+      "query": "下个月跨城搬去杭州怎么安排",
+      "expected": [
+        "ep-move-hangzhou"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 215,
+      "tokenEstimate": 54,
+      "latencyMs": 5.836,
+      "hits": [
+        {
+          "id": "ep-move-hangzhou",
+          "kind": "ep",
+          "title": "跨城搬家清单",
+          "score": 14,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 情节 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-move-hangzhou] 跨城搬家清单 ｜需求：下月搬到杭州，需要安排大件家具运输、租房和宽带；结论：先定新住处，再约搬家公司并办理迁移，易碎品单独打包。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q18",
+      "category": "lexical",
+      "query": "周报要导出成Word",
+      "expected": [
+        "cap-weekly-doc"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 234,
+      "tokenEstimate": 59,
+      "latencyMs": 5.102,
+      "hits": [
+        {
+          "id": "cap-weekly-doc",
+          "kind": "cap",
+          "title": "生成周报Word文档（v1）",
+          "score": 10,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 能力 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 已实现能力（可直接复用脚本）\n- [cap-weekly-doc] 生成周报Word文档（v1） ｜0 脚本 ｜#文档处理 ｜trigger: 周报,Word文档,生成周报 ｜汇总本周完成事项，导出可编辑 Word 并保留模板样式。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q19",
+      "category": "lexical",
+      "query": "SQLite的wal模式能放在网络盘吗",
+      "expected": [
+        "kn-sqlite-wal",
+        "ep-sqlite-backup"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 255,
+      "tokenEstimate": 64,
+      "latencyMs": 7.438,
+      "hits": [
+        {
+          "id": "kn-sqlite-wal",
+          "kind": "kn",
+          "title": "SQLite WAL的使用条件",
+          "score": 13,
+          "why": {
+            "triggerHits": 2,
+            "domainHits": 1,
+            "classHits": 0,
+            "titleHits": 2,
+            "paramHits": 0,
+            "tagHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 知识 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 领域知识（方法与权重）\n- [kn-sqlite-wal] 数据库 / 备份与并发 ｜事实 #数据库 ｜v1 ｜ ｜权重：适用范围 1.00\n  ↳ 复用提示：先 memory_read id=kn-sqlite-wal 看 method/promptSnippet，再开工",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q20",
+      "category": "lexical",
+      "query": "检索评测怎么避免同源偏差",
+      "expected": [
+        "kn-rag-leakage"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 261,
+      "tokenEstimate": 66,
+      "latencyMs": 3.138,
+      "hits": [
+        {
+          "id": "kn-rag-leakage",
+          "kind": "kn",
+          "title": "检索评测的同源偏差",
+          "score": 20,
+          "why": {
+            "triggerHits": 2,
+            "domainHits": 1,
+            "classHits": 2,
+            "titleHits": 6,
+            "paramHits": 0,
+            "tagHits": 2
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 知识 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 领域知识（方法与权重）\n- [kn-rag-leakage] 评测方法 / 检索基准 ｜经验法则 #评测/检索 ｜v1 ｜ ｜权重：适用范围 1.00\n  ↳ 复用提示：先 memory_read id=kn-rag-leakage 看 method/promptSnippet，再开工",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q21",
+      "category": "lexical",
+      "query": "密码恢复口令应该记在哪里",
+      "expected": [
+        "pref-threshold"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 218,
+      "tokenEstimate": 55,
+      "latencyMs": 4.212,
+      "hits": [
+        {
+          "id": "pref-threshold",
+          "kind": "pref",
+          "title": "敏感信息保险箱",
+          "score": 10,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 0,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 偏好 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-threshold] 敏感信息保险箱 ｜trigger: 恢复口令,保险箱,API Key ｜密码、恢复口令、API Key 等敏感信息只存加密保险箱，不写普通记忆。",
+      "evidenceGate": {
+        "candidates": 2,
+        "gated": 1
+      }
+    },
+    {
+      "id": "q22",
+      "category": "lexical",
+      "query": "我平时喝咖啡喜欢什么口味",
+      "expected": [
+        "pref-coffee"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 182,
+      "tokenEstimate": 46,
+      "latencyMs": 3.331,
+      "hits": [
+        {
+          "id": "pref-coffee",
+          "kind": "pref",
+          "title": "咖啡偏好",
+          "score": 5,
+          "why": {
+            "triggerHits": 1,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 偏好 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-coffee] 咖啡偏好 ｜trigger: 咖啡,手冲,浅烘 ｜偏好手冲浅烘咖啡，不加糖奶。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q23",
+      "category": "lexical",
+      "query": "JSON文件应该用utf8编码吗",
+      "expected": [
+        "pref-json",
+        "cap-safe-json-edit"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 2,
+      "relevantCount": 2,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 351,
+      "tokenEstimate": 88,
+      "latencyMs": 4.458,
+      "hits": [
+        {
+          "id": "pref-json",
+          "kind": "pref",
+          "title": "JSON文件写入",
+          "score": 13,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        },
+        {
+          "id": "cap-safe-json-edit",
+          "kind": "cap",
+          "title": "安全修改JSON文件（v1）",
+          "score": 7,
+          "why": {
+            "triggerHits": 1,
+            "titleHits": 2,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 2 条记忆（其中 偏好 1 条 · 能力 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-json] JSON文件写入 ｜trigger: 无bom,json编码,utf8 ｜JSON 文件统一 UTF-8 无 BOM，写入前先校验。\n\n### 已实现能力（可直接复用脚本）\n- [cap-safe-json-edit] 安全修改JSON文件（v1） ｜0 脚本 ｜#数据与表格 ｜trigger: 修改json,原子写入,备份配置 ｜先备份再原子写入，校验 UTF-8 无 BOM 与 JSON 结构。",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 1
+      }
+    },
+    {
+      "id": "q24",
+      "category": "lexical",
+      "query": "帮我做幻灯片给客户演示",
+      "expected": [
+        "cap-deck-export"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 224,
+      "tokenEstimate": 56,
+      "latencyMs": 4.294,
+      "hits": [
+        {
+          "id": "cap-deck-export",
+          "kind": "cap",
+          "title": "导出演示文稿幻灯片（v1）",
+          "score": 15,
+          "why": {
+            "triggerHits": 3,
+            "titleHits": 3,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 能力 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 已实现能力（可直接复用脚本）\n- [cap-deck-export] 导出演示文稿幻灯片（v1） ｜0 脚本 ｜#文档处理 ｜trigger: 幻灯片,ppt,演示文稿 ｜把提纲制作成可编辑幻灯片并检查文字溢出。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q25",
+      "category": "paraphrase",
+      "query": "想趁春天去日本关西看樱花，住哪儿好",
+      "expected": [
+        "ep-kyoto-sakura"
+      ],
+      "note": "不使用原触发词京都/赏樱",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.788,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q26",
+      "category": "paraphrase",
+      "query": "用来记笔记的本地数据库挂了，我怎么保住里面的内容",
+      "expected": [
+        "ep-sqlite-backup"
+      ],
+      "note": "用用途和症状描述备份情节",
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 2,
+      "relevantCount": 1,
+      "extraIds": [
+        "kn-sqlite-wal"
+      ],
+      "leakedForbidden": [],
+      "injectedChars": 378,
+      "tokenEstimate": 95,
+      "latencyMs": 3.069,
+      "hits": [
+        {
+          "id": "ep-sqlite-backup",
+          "kind": "ep",
+          "title": "SQLite备份脚本排查",
+          "score": 3,
+          "why": {
+            "triggerHits": 0,
+            "titleHits": 0,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        },
+        {
+          "id": "kn-sqlite-wal",
+          "kind": "kn",
+          "title": "SQLite WAL的使用条件",
+          "score": 4,
+          "why": {
+            "triggerHits": 0,
+            "domainHits": 2,
+            "classHits": 0,
+            "titleHits": 0,
+            "paramHits": 0,
+            "tagHits": 1
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 2 条记忆（其中 情节 1 条 · 知识 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 历史情节（已归档会话）\n- [ep-sqlite-backup] SQLite备份脚本排查 ｜需求：给本地笔记数据库写每日备份并验证能否恢复；结论：用sqlite3 backup命令生成快照，保留七天并定期恢复演练。\n\n### 领域知识（方法与权重）\n- [kn-sqlite-wal] 数据库 / 备份与并发 ｜事实 #数据库 ｜v1 ｜ ｜权重：适用范围 1.00\n  ↳ 复用提示：先 memory_read id=kn-sqlite-wal 看 method/promptSnippet，再开工",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q27",
+      "category": "paraphrase",
+      "query": "改插件怕弄坏，动之前先做什么",
+      "expected": [
+        "pref-snapshot"
+      ],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.713,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q28",
+      "category": "paraphrase",
+      "query": "怎么把提纲变成可编辑的PPT",
+      "expected": [
+        "cap-deck-export"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 224,
+      "tokenEstimate": 56,
+      "latencyMs": 4.598,
+      "hits": [
+        {
+          "id": "cap-deck-export",
+          "kind": "cap",
+          "title": "导出演示文稿幻灯片（v1）",
+          "score": 3,
+          "why": {
+            "triggerHits": 1,
+            "titleHits": 0,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 能力 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 已实现能力（可直接复用脚本）\n- [cap-deck-export] 导出演示文稿幻灯片（v1） ｜0 脚本 ｜#文档处理 ｜trigger: 幻灯片,ppt,演示文稿 ｜把提纲制作成可编辑幻灯片并检查文字溢出。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q29",
+      "category": "paraphrase",
+      "query": "提不起精神睡不着，作息上有什么建议",
+      "expected": [
+        "kn-sleep-hygiene"
+      ],
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 260,
+      "tokenEstimate": 65,
+      "latencyMs": 6.302,
+      "hits": [
+        {
+          "id": "kn-sleep-hygiene",
+          "kind": "kn",
+          "title": "规律睡眠的卫生习惯",
+          "score": 6,
+          "why": {
+            "triggerHits": 0,
+            "domainHits": 1,
+            "classHits": 1,
+            "titleHits": 0,
+            "paramHits": 0,
+            "tagHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 知识 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 领域知识（方法与权重）\n- [kn-sleep-hygiene] 健康 / 睡眠改善 ｜经验法则 #健康 ｜v1 ｜ ｜权重：适用范围 1.00\n  ↳ 复用提示：先 memory_read id=kn-sleep-hygiene 看 method/promptSnippet，再开工",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q30",
+      "category": "negative",
+      "query": "今天天气怎么样",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 3.266,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q31",
+      "category": "negative",
+      "query": "帮我写一首关于秋天的诗",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 3.197,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q32",
+      "category": "negative",
+      "query": "推荐一款机械键盘",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.245,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q33",
+      "category": "negative",
+      "query": "怎么提高短跑速度",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.059,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q34",
+      "category": "negative",
+      "query": "我上周的快递还没到怎么办",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.673,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q35",
+      "category": "negative",
+      "query": "电脑运行有点慢，需要清理缓存吗",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.461,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q36",
+      "category": "negative",
+      "query": "手机拍照总是模糊怎么修",
+      "expected": [],
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.294,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q37",
+      "category": "confusion",
+      "query": "怎么做番茄炒蛋",
+      "expected": [],
+      "note": "只共享番茄，不应把阳台种菜情节当答案",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 3.977,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 1
+      }
+    },
+    {
+      "id": "q38",
+      "category": "confusion",
+      "query": "怎么清洗保温杯的茶垢",
+      "expected": [],
+      "note": "同物品不同意图；当前词法可能误召回漏水旧事",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 3.359,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 1
+      }
+    },
+    {
+      "id": "q39",
+      "category": "paraphrase",
+      "query": "这杯拿铁太苦了，要不要加点糖",
+      "expected": [
+        "pref-coffee"
+      ],
+      "note": "偏好原文含不加糖奶；用拿铁和加糖改述咖啡偏好",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.752,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q40",
+      "category": "confusion",
+      "query": "明天要面试了，紧张得睡不着怎么办",
+      "expected": [
+        "kn-sleep-hygiene"
+      ],
+      "forbidden": [
+        "ep-interview-review"
+      ],
+      "note": "共享面试但诉求是睡眠；允许通用睡眠建议，不该注入旧面试复盘",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.148,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 1,
+        "gated": 1
+      }
+    },
+    {
+      "id": "q41",
+      "category": "consistency",
+      "query": "汇报技术工作应该先讲过程还是先讲结论",
+      "expected": [
+        "pref-report-style"
+      ],
+      "forbidden": [
+        "pref-report-style-old"
+      ],
+      "note": "旧偏好已被替代，不能同时注入矛盾两条",
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 196,
+      "tokenEstimate": 49,
+      "latencyMs": 2.839,
+      "hits": [
+        {
+          "id": "pref-report-style",
+          "kind": "pref",
+          "title": "汇报方式",
+          "score": 11,
+          "why": {
+            "triggerHits": 2,
+            "titleHits": 1,
+            "tagHits": 0,
+            "scopeHits": 0,
+            "aliasHits": 0,
+            "summaryHits": 3
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 偏好 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 偏好（长期有效）\n- [pref-report-style] 汇报方式 ｜trigger: 汇报,结论,依据 ｜汇报技术工作先给一句话结论，再列依据与风险。",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q42",
+      "category": "consistency",
+      "query": "困了多喝咖啡可以替代补觉吗",
+      "expected": [],
+      "forbidden": [
+        "kn-old-coffee-cure"
+      ],
+      "note": "旧知识已废止；也不应注入关于屋顶隔热的草稿",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 2.867,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q43",
+      "category": "consistency",
+      "query": "屋顶隔热用反射膜靠谱吗",
+      "expected": [],
+      "forbidden": [
+        "kn-draft-memory"
+      ],
+      "note": "未确认草稿绝不注入",
+      "rank": null,
+      "recallAt1": false,
+      "recallAt3": false,
+      "recallAt5": false,
+      "reciprocalRank": 0,
+      "hitCount": 0,
+      "relevantCount": 0,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 0,
+      "tokenEstimate": 0,
+      "latencyMs": 1.919,
+      "hits": [],
+      "text": "",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    },
+    {
+      "id": "q44",
+      "category": "lexical",
+      "query": "咖啡因会不会影响睡眠，我想改善作息",
+      "expected": [
+        "kn-sleep-hygiene"
+      ],
+      "note": "健康科普的宽泛命中测试",
+      "rank": 1,
+      "recallAt1": true,
+      "recallAt3": true,
+      "recallAt5": true,
+      "reciprocalRank": 1,
+      "hitCount": 1,
+      "relevantCount": 1,
+      "extraIds": [],
+      "leakedForbidden": [],
+      "injectedChars": 260,
+      "tokenEstimate": 65,
+      "latencyMs": 4.312,
+      "hits": [
+        {
+          "id": "kn-sleep-hygiene",
+          "kind": "kn",
+          "title": "规律睡眠的卫生习惯",
+          "score": 14,
+          "why": {
+            "triggerHits": 3,
+            "domainHits": 2,
+            "classHits": 2,
+            "titleHits": 1,
+            "paramHits": 0,
+            "tagHits": 0
+          }
+        }
+      ],
+      "text": "## 记忆召回 · dsh-memory-spark\n调用 1 条记忆（其中 知识 1 条）；明细见下，需要原文用 memory_read id=<方括号内 id>，与当前说法冲突以用户为准（memory_correct）。\n\n### 领域知识（方法与权重）\n- [kn-sleep-hygiene] 健康 / 睡眠改善 ｜经验法则 #健康 ｜v1 ｜ ｜权重：适用范围 1.00\n  ↳ 复用提示：先 memory_read id=kn-sleep-hygiene 看 method/promptSnippet，再开工",
+      "evidenceGate": {
+        "candidates": 0,
+        "gated": 0
+      }
+    }
+  ]
+}

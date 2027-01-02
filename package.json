@@ -1,6 +1,6 @@
 {
   "name": "dsh-memory-spark",
-  "version": "1.5.14",
+  "version": "1.5.15",
   "description": "长期记忆（本地记忆区）：开场自动召回 + 归档自动结晶 + 可重建索引",
   "type": "module",
   "main": "lib/index.js",
@@ -52,10 +52,11 @@
   },
   "scripts": {
     "test": "node test/selftest.mjs",
-    "test:all": "node test/selftest.mjs && node test/index-stale.test.mjs && node test/client-selftest.mjs && node test/http-selftest.mjs && node test/history-read.test.mjs && node test/manual-forget.test.mjs && node test/semantic.test.mjs && node test/curate.test.mjs && node test/dossier.test.mjs && node test/recall-precision.test.mjs && node test/aliases.test.mjs && node test/auto-knowledge.test.mjs && node test/knowledge-source-decoupled.test.mjs && node test/retrieval-upgrade.test.mjs && node test/taxonomy.test.mjs && node test/taxonomy-v2.test.mjs",
+    "test:all": "node test/selftest.mjs && node test/index-stale.test.mjs && node test/client-selftest.mjs && node test/http-selftest.mjs && node test/history-read.test.mjs && node test/distill.test.mjs && node test/manual-forget.test.mjs && node test/semantic.test.mjs && node test/curate.test.mjs && node test/dossier.test.mjs && node test/recall-precision.test.mjs && node test/aliases.test.mjs && node test/auto-knowledge.test.mjs && node test/knowledge-source-decoupled.test.mjs && node test/retrieval-upgrade.test.mjs && node test/taxonomy.test.mjs && node test/taxonomy-v2.test.mjs",
     "test:recall": "node test/recall-precision.test.mjs",
     "test:aliases": "node test/aliases.test.mjs",
     "test:auto-knowledge": "node test/auto-knowledge.test.mjs",
+    "test:distill": "node test/distill.test.mjs",
     "test:retrieval": "node test/retrieval-upgrade.test.mjs",
     "test:rename": "node test/rename-compat.test.mjs",
     "test:package": "node test/package.test.mjs",

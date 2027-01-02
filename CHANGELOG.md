@@ -2,6 +2,27 @@
 
 本文件记录面向用户的公开版本变化。更早的逐日内部迭代没有随公开仓库发布，不在此倒填。
 
+## [1.5.15] - 2027-01-02
+
+### Added
+
+- **LLM 精炼层（混合方案：规则为主，模型只做理解型改写）**（新增 `lib/distill.js`，接入 `lib/archive.js`、`lib/auto-knowledge.js`、`lib/index.js`、`lib/config.js`）：
+  - 情节摘要：归档终稿后，模型基于规则摘要与对话摘录输出自包含摘要（需求 / 做法 / 结论 / 事实），不再只是首句截断拼贴；标题可同步规范化。输入指纹（源文本前 5 条用户消息 + 末 3 条助手回复 + 工具名 + 轮次）与提示词版本一致时直接复用已有 LLM 结果，重放/重读不重复调用模型。
+  - 技能复核：对规则抽出的候选能力（`capabilities.ids`）逐条判断是否为「可复用的技能」——保留则按「动作+对象」规范命名（4–24 字、≥2 个汉字、不含路径/脚本扩展名）并重写描述、何时用、用法、触发词，写入新版本并保留脚本正文；判为非技能则只归档 `derived` 能力并写入拒绝账本（`capabilities/.distill-rejected.json`，同规则指纹 `extractHash` 不再被规则重抽建回）；`explicit` 能力不被复核。
+  - 失败回退：模型超时 / 空输出 / 截断 / 坏 JSON 统一重试一次，仍失败则不写坏数据、保留规则产物并记 warn；草稿不调模型；`minChars` 以下短会话跳过。
+  - 配置：新增 `distill.{enabled,summarize,skills,model,timeoutMs,maxTokens,minChars}`（运行期 `config.json` 优先于插件 Config；`model` 留空沿用 `agentDefaultModel`）。
+  - 公开导出：`refineEpisodeWithLlm` / `refineCapabilityWithLlm` / `refineCapabilitiesWithLlm`（供归档与批量重提炼调用）。
+- **存量记忆重新提炼（「重新提炼存量记忆」）**（新增 `lib/redistill.js`，`lib/http.js`、`lib/client.js`、`lib/index.js` 接入）：
+  - `GET /memory-api/distill` 返回精炼设置与运行态；`POST /memory-api/distill` 支持 `action=start|cancel`（`redistill.enabled` 关闭 409、历史读取进行中 429、无会话查询 503）；`/state` 增加 `redistill` 视图。
+  - 开始前备份 `archive/`、`episodes/`、`index/`、`capabilities/` 到 `<记忆根>/backups/redistill-<时间戳>/`，备份失败即中止不改动任何记忆；逐条读回原会话（`sessionQuery.readSession`）重跑 `extractFeatures`，摘要精炼后就地更新 manifest/md/`contentHash`，并用同一会话上下文复核 `sourceSessions` 命中的关联活跃能力，剩余未被覆盖的活跃能力单独复核；不修改 `knowledge/`、不删除脚本正文、不改手动遗忘项。
+  - 模型失败只计数并保留原条目（状态 `completed_with_errors`），全部成功 `completed`，取消 `cancelled`；第二次运行全部命中缓存、0 次模型调用；拒绝启动（关闭/无模型/无会话读取）不留下 `running` 状态、不产生备份。
+  - 设置页新增「重新提炼存量记忆」卡片：开始/取消/进度/摘要与技能分类计数/备份目录；运行中与历史读取一样快轮询。
+
+### Verified
+
+- 新增 `test/distill.test.mjs` 10/10：解析/校验/输入指纹；情节改写成功与缓存；坏 JSON 重试与回退；草稿/无模型/太短跳过；技能保留→升版（脚本正文保留）与缓存；非法名称回退；`explicit` 不复核；非技能归档 + 拒绝账本拦截规则重建；批量复核统计；`runRedistill` 端到端（备份、manifest/md 写回、关联技能、二次全缓存）；模型失败回退 `completed_with_errors`；HTTP GET/409/取消/400/`/state`。
+- 全量回归（`check-manifest` / `check-host-compat` + `test:all` 17 套）全部退出码 0：selftest ALL GREEN、index-stale 13/13、client-selftest 53/53、http-selftest、history-read 11/11、distill 10/10、manual-forget 6/6、semantic 164/164、curate 23/23、dossier 8/8、recall-precision 5/5、aliases 29 passed、auto-knowledge 29/29、knowledge-source-decoupled 8 passed、retrieval-upgrade 6/6、taxonomy 11/11、taxonomy-v2 6 passed。
+
 ## [1.5.14] - 2027-01-02
 
 ### Fixed
