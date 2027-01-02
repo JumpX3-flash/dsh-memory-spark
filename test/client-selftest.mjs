@@ -694,6 +694,9 @@ test('引导交互：四步可前进/后退，最后一步必须二选一后才�
   let tree = it.render(Guide, props)
   assert.equal(findByTestId(tree, 'dml-onboarding').props['data-mode'], 'first')
   assert.ok(allText(tree).includes('onb.0.title') && allText(tree).includes('onb.0.p3'), '首步展示用途与三条要点')
+  // v1.5.14：要点编号是纯数字（01/02/03），不能是空的圆角方块（像空勾选框）
+  assert.equal(allText(findByProp(tree, 'className', 'dml-onb-ico')), '01')
+  assert.ok(src.includes(".dml-onb-ico { flex: none; min-width: 20px;") && !/\.dml-onb-ico \{[^}]*border-radius/.test(src), '要点编号不再有方块底/圆角')
   for (let i = 0; i < 3; i++) {
     const next = findByProp(it.render(Guide, props), 'className', 'dml-btn primary')
     assert.ok(next, '有下一步/完成按钮')
@@ -706,6 +709,10 @@ test('引导交互：四步可前进/后退，最后一步必须二选一后才�
   assert.equal(finishBefore.props.disabled, true, '未选择不能完成')
   const read = findByProp(tree, 'data-choice', 'read')
   assert.ok(read && findByProp(tree, 'data-choice', 'skip'))
+  // v1.5.14：选项卡不再有方块角标（像勾选框），改为标题行内的纯箭头
+  assert.ok(!findByProp(read, 'className', 'dml-onb-choice-mark'), '无方块角标')
+  assert.ok(findByProp(read, 'className', 'dml-onb-choice-arrow') && findByProp(read, 'className', 'dml-onb-choice-desc'), '箭头在标题行、说明在下方')
+  assert.ok(!/\.dml-onb-choice-mark/.test(src), '旧角标样式已删除')
   it.act(() => read.props.onClick())
   tree = it.render(Guide, props)
   const finish = findByProp(tree, 'className', 'dml-btn primary')
@@ -738,6 +745,25 @@ test('历史读取卡：空闲/运行/成功/失败/中断状态与按钮语义'
 
   let dead = renderTree(fakeReact.createElement(HistoryReadCard, { t, history: { status: 'running', active: false }, busy: false, onStart: () => {}, onCancel: () => {} }))
   assert.ok(allText(dead).includes('set.hr.status.interrupted') && !findByProp(dead, 'role', 'progressbar'), '无活任务时不转圈，如实报中断')
+
+  // v1.5.14：失败原因明细要出现在卡片上（不再只报「失败 N 条」）
+  const t2 = (k, vars) => (vars ? k + ' ' + Object.values(vars).join(' ') : k)
+  const withReasons = renderTree(fakeReact.createElement(HistoryReadCard, { t: t2, history: {
+    status: 'completed_with_errors', active: false, total: 2, done: 2,
+    summary: { processed: 2, knowledgeFailed: 2 },
+    knowledgeReasons: { timeout: 1, 'invalid-json': 1, empty: 0 }
+  }, busy: false, onStart: () => {}, onCancel: () => {} }))
+  const rt = allText(withReasons)
+  assert.ok(rt.includes('set.hr.knowledgeWhy'), '有原因明细标题')
+  assert.ok(rt.includes('timeout ×1') && rt.includes('invalid-json ×1'), '逐条列出原因与次数（t 不翻译时回退为原因码）')
+  assert.ok(!rt.includes('empty'), '次数为 0 的原因不显示')
+})
+
+test('v1.5.14：失败原因 i18n 齐全，未知原因码回退原样显示', () => {
+  for (const k of ['set.hr.knowledgeWhy', 'set.hr.why.timeout', 'set.hr.why.empty', 'set.hr.why.invalid-json', 'set.hr.why.llm-error', 'set.hr.why.io', 'set.hr.why.internal', 'set.hr.why.no-llm']) {
+    assert.ok(dicts.zh[k] && dicts.en[k], `中英文案 ${k}`)
+  }
+  assert.ok(/reasonLabel\(code\)/.test(src) && /label !== key \? label : code/.test(src), '未知原因码回退为原始码')
 })
 
 test('引导重播与主动读取入口都有持久化/i18n；轮询只在任务运行时开启', () => {

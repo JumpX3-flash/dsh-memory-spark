@@ -119,6 +119,31 @@ test('job: 知识跳过原因可见（无模型），无模型不等于会话读
   assert.equal(st.processed, 1); assert.equal(st.summary.knowledgeSkipped, 1); assert.equal(st.knowledgeReasons['no-llm'], 1)
 })
 
+test('job: 知识提炼失败原因可见（timeout/empty/invalid-json），标为部分未成功', async () => {
+  const root = tempRoot()
+  writeManifest(root, [
+    { sessionId: 'a', status: 'active' },
+    { sessionId: 'b', status: 'active' },
+    { sessionId: 'c', status: 'active' }
+  ])
+  const sq = { listSessions: async () => [], readSession: async () => null }
+  const reasons = { a: 'timeout', b: 'empty', c: 'invalid-json' }
+  const st = await runHistoryRead(root, {
+    sq, logger: log,
+    knowledge: async (_root, id) => ({ status: 'failed', reason: reasons[id] })
+  })
+  assert.equal(st.status, 'completed_with_errors')
+  assert.equal(st.summary.knowledgeFailed, 3)
+  assert.equal(st.knowledgeReasons.timeout, 1)
+  assert.equal(st.knowledgeReasons.empty, 1)
+  assert.equal(st.knowledgeReasons['invalid-json'], 1)
+  assert.ok(st.summary.capabilityFailures >= 0)
+  // 视图要能把失败原因带到前端
+  const view = historyView(root, { running: false })
+  assert.equal(view.knowledgeReasons.timeout, 1)
+  assert.equal(view.knowledgeReasons['invalid-json'], 1)
+})
+
 test('job: 终稿补跑能力失败会进入摘要并标为部分未成功，不被知识成功掩盖', async () => {
   const root = tempRoot()
   writeManifest(root, [{ sessionId: 'old', status: 'active', title: '旧会话' }])

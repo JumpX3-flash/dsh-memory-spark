@@ -42,7 +42,7 @@ function tmpDir(tag) {
 const PREF_A = { at: '2026-12-01T00:00:00.000Z', action: 'set', id: 'pref-a1', key: 'pkg', value: 'pnpm', triggers: ['包管理器'], tags: [], scope: 'global', pinned: false }
 const PREF_OLD = { at: '2026-12-02T00:00:00.000Z', action: 'set', id: 'pref-a2', key: 'pkg', value: 'yarn', triggers: ['包管理器'], tags: [], scope: 'global', pinned: false }
 const PREF_NEW = { at: '2026-12-03T00:00:00.000Z', action: 'set', id: 'pref-a3', key: 'pkg', value: 'npm', triggers: ['包管理器'], tags: [], scope: 'global', pinned: false }
-const EP_ROW = { id: 'ep-a', sessionId: 'sess-a', episodeId: 'ep-a', title: '选包管理器', summary: '用户决定用 pnpm（后来改为 yarn）', archivedAt: '2026-12-02T03:04:05.000Z', turns: 2, messageCount: 4, tags: ['包管理器'], triggers: ['包管理器', '依赖'], pinned: false }
+const EP_ROW = { id: 'ep-a', sessionId: 'sess-a', episodeId: 'ep-a', title: '选包管理器', summary: '选定 pnpm（后来改为 yarn）', archivedAt: '2026-12-02T03:04:05.000Z', turns: 2, messageCount: 4, tags: ['包管理器'], triggers: ['包管理器', '依赖'], pinned: false }
 
 function seedRoot(root, { prefs = [PREF_OLD, PREF_A], episodeRow = EP_ROW } = {}) {
   ensureLayout(root)
@@ -401,7 +401,7 @@ await test('V47 导出含 config/.state/trash-index，排除 jobs/stats/.queue/b
   const root = seedRoot(newRoot('v47'))
   fs.writeFileSync(path.join(root, 'config.json'), JSON.stringify({ enabled: true, knowledge: { autoActivate: 'high' } }), 'utf8')
   fs.writeFileSync(path.join(root, '.state.json'), JSON.stringify({ version: 1, injected: [], recalls: [], misses: [], turns: {} }), 'utf8')
-  fs.writeFileSync(path.join(root, 'archive', 'trash-index.json'), JSON.stringify({ entries: { 'C:/x/a.jsonl': 'h1' } }), 'utf8')
+  fs.writeFileSync(path.join(root, 'archive', 'trash-index.json'), JSON.stringify({ entries: { 'session/a.jsonl': 'h1' } }), 'utf8')
   fs.mkdirSync(path.join(root, 'jobs'), { recursive: true })
   fs.writeFileSync(path.join(root, 'jobs', 'pending.json'), '{}', 'utf8')
   fs.mkdirSync(path.join(root, 'stats'), { recursive: true })
@@ -503,6 +503,36 @@ await test('V48b mergeKnowledge：新条目复制、同 id 补版本、同 probl
   assert.equal(head.version, 2, '同 id 应升到对方更高版本')
   assert.ok(fs.existsSync(path.join(root, 'knowledge', 'kn-local', 'versions', 'v2.json')))
   assert.ok(!fs.existsSync(path.join(root, 'knowledge-imported', 'pkg-v48b')), '不再塞暂存目录')
+})
+
+await test('V514 mergeKnowledge 迁移 knowledge/.auto 提取标记：成功优先、新机不重抽', async () => {
+  const root = seedRoot(newRoot('v514'))
+  const remote = tmpDir('v514-remote')
+  const autoR = path.join(remote, 'knowledge', '.auto')
+  fs.mkdirSync(autoR, { recursive: true })
+  const mk = (sid, status, at, extra = {}) => JSON.stringify({ v: 1, sessionId: sid, status, at, ...extra })
+  fs.writeFileSync(path.join(autoR, 's-none.json'), mk('s-none', 'none', '2026-12-20T00:00:00.000Z'))
+  fs.writeFileSync(path.join(autoR, 's-done.json'), mk('s-done', 'done', '2026-12-20T00:00:00.000Z', { created: 2 }))
+  fs.writeFileSync(path.join(autoR, 's-fail.json'), mk('s-fail', 'failed', '2026-12-20T00:00:00.000Z', { reason: 'empty' }))
+  fs.writeFileSync(path.join(autoR, 's-recover.json'), mk('s-recover', 'done', '2026-12-20T00:00:00.000Z', { created: 4 }))
+  fs.writeFileSync(path.join(autoR, 's-bad.json'), '{bad')
+  // 本机已有：s-done 本机更新 → 不覆盖；s-fail 本机已有 done（成功）→ 不被包里的 failed 覆盖；
+  // s-recover 本机是 failed → 包里的 done（成功）应覆盖本机的失败标记。
+  const autoL = path.join(root, 'knowledge', '.auto')
+  fs.mkdirSync(autoL, { recursive: true })
+  fs.writeFileSync(path.join(autoL, 's-done.json'), mk('s-done', 'done', '2026-12-21T00:00:00.000Z', { created: 3 }))
+  fs.writeFileSync(path.join(autoL, 's-fail.json'), mk('s-fail', 'done', '2026-12-19T00:00:00.000Z', { created: 1 }))
+  fs.writeFileSync(path.join(autoL, 's-recover.json'), mk('s-recover', 'failed', '2026-12-21T00:00:00.000Z', { reason: 'empty' }))
+  const r = mergeKnowledge(root, remote, { packageId: 'pkg-v514' })
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(autoL, f), 'utf8'))
+  assert.equal(r.markers, 2, '仅新增 s-none 与 s-recover（成功覆盖失败）')
+  assert.equal(rd('s-none.json').status, 'none')
+  assert.equal(rd('s-done.json').created, 3, '本机更新的成功标记不被旧包覆盖')
+  assert.equal(rd('s-fail.json').status, 'done', '本机成功标记不被包里的失败标记覆盖')
+  assert.equal(rd('s-recover.json').status, 'done', '包里的成功标记覆盖本机失败标记')
+  assert.ok(!fs.existsSync(path.join(autoL, 's-bad.json')), '坏 JSON 跳过')
+  const r2 = mergeKnowledge(root, remote, { packageId: 'pkg-v514' })
+  assert.equal(r2.markers, 0, '重复导入幂等')
 })
 
 // ---------------------------------------------------------------------------

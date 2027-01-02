@@ -2,6 +2,20 @@
 
 本文件记录面向用户的公开版本变化。更早的逐日内部迭代没有随公开仓库发布，不在此倒填。
 
+## [1.5.14] - 2027-01-02
+
+### Fixed
+
+- **首次引导页的提示点/选项卡看起来像空勾选框**（`lib/client.js`）：`OnboardingGuide` 的 `points(prefix, icons)` 旧调用方传 `icons=true`，`icons[i - 1]` 取到 `undefined`，22px 圆角方块底只剩空白 `.dml-onb-ico` → 像未勾选的复选框，用户会反复点击。现在要点固定显示 `01/02/03` 纯编号并去掉方块底与边框；末步二选一卡片去掉 28px 方块角标（`.dml-onb-choice-mark`），改为标题行右侧的纯箭头 + 下方说明，选中仍是整卡描边 + 底部按钮文案，保持互斥单选语义。
+- **记忆包导入丢失知识提取标记，新机历史读取整批重抽并报「知识提炼失败」**（`lib/packages.js` `mergeKnowledge`）：导出包含 `knowledge/.auto/<会话>.json`，但导入只合并 `kn-*` 目录，`.auto` 标记整批丢失 → 新机把每条已归档终稿当作未抽取，`runHistoryRead` 对约 80 个会话重新调用模型，遇到超时/空响应/JSON 不可解析就记失败。现在导入按会话合并 `.auto` 标记：成功（done/none）优先于失败/跳过，同类取较新 `at`，本机有效成功标记不被旧失败覆盖；导入结果新增 `knowledgeMarkers` 计数，重复导入幂等。
+- **历史读取的失败原因只报数量、看不到原因**（`lib/history-read.js`、`lib/client.js`）：`runHistoryRead` 的 failed 分支旧代码只累加 `knowledgeFailed`，不记录 `marker.reason`；现在记录到 `knowledgeReasons`（timeout / empty / invalid-json / llm-error / io …）并写 warn 日志，状态卡新增「原因明细：… ×N」一行（中英文案齐全，未知原因码回退原样显示）。
+
+### Verified
+
+- `test/history-read.test.mjs` 11/11（新增「知识提炼失败原因可见」：timeout/empty/invalid-json 计数 + 视图透出）
+- `test/package.test.mjs` 20/20（新增「mergeKnowledge 迁移 knowledge/.auto 提取标记」：成功优先、本机新成功标记不被覆盖、包里成功覆盖本机失败、坏 JSON 跳过、重复导入幂等）
+- `test/client-selftest.mjs` 53/53（新增要点编号 01/02/03、无方块角标/箭头布局、原因明细文案与 i18n 断言）
+
 ## [1.5.13] - 2027-01-02
 
 ### Added
