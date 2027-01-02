@@ -18,10 +18,10 @@ import os from 'node:os'
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  digestSession, episodeId, extractFeatures, summarize, renderSessionMarkdown, stripRecallBlocks, conclusionOf, stripReasoningResidue
+  digestSession, episodeId, extractFeatures, summarize, renderSessionMarkdown, stripRecallBlocks, conclusionOf, stripReasoningResidue, unwrapScheduledReminder
 } from '../lib/archive.js'
 import { ensureLayout, runtimePaths, readJsonl, writeJsonlAtomic } from '../lib/fs.js'
-import { RECALL_MARKER, HARNESS_NOTICE_RE, isInjectedMessage, cleanUserText } from '../lib/protocol.js'
+import { RECALL_MARKER, HARNESS_NOTICE_RE, isInjectedMessage, cleanUserText, messageText } from '../lib/protocol.js'
 import { execFileSync } from 'node:child_process'
 
 let passed = 0
@@ -113,6 +113,26 @@ await check('stripRecallBlocks：用户正文里只是提到标记串 → 只删
   assert.ok(out.includes('我怀疑是'), '正文被吃了')
   assert.ok(out.includes('这个标记被写进了记忆'), '正文被吃了')
   assert.ok(!out.includes('dsh-memory-spark:recall'), '标记没删掉')
+})
+
+await check('stripRecallBlocks：旧版「命中 N 条（词法…）」正文行同样算召回块（ep-epgwyh 回归）', () => {
+  const old = `${RECALL_MARKER}\n## 记忆召回 · dsh-memory-lite\n命中 10 条（词法 trigger/title/tag）。需要细节请调用 memory_read id=<方括号内 id>。\n\n### 偏好（长期有效）\n- [pref-1] 记忆组件选型\n- [pref-2] 插件增减策略\n`
+  assert.equal(stripRecallBlocks(old), '', '纯旧版召回块应整块剥空')
+  const out = stripRecallBlocks(`${old}\n顺便把上周那份周报也一起更新一下`)
+  assert.ok(out.includes('顺便把上周那份周报也一起更新一下'), `真实正文丢了：${JSON.stringify(out.slice(0, 200))}`)
+  assert.ok(!out.includes('命中 10 条'), '残留旧版计数行')
+  assert.ok(!out.includes('[pref-1]'), '残留偏好列表')
+})
+
+await check('unwrapScheduledReminder：定时提醒包装解开成真实提醒文本（单条 + 批量）', () => {
+  const single = '[SCHEDULE REMINDER]\nThis is a scheduled message from the user\nschedule_id_json: "s-1"\noccurrence_at: 2026-12-13T15:22:00.000Z\nreminder_prompt_json: "对“记忆”插件里的内容进行梳理，并优化它。"'
+  assert.equal(unwrapScheduledReminder(single), '对“记忆”插件里的内容进行梳理，并优化它。')
+  const batch = '[SCHEDULE REMINDER BATCH]\nThis is a scheduled message from the user\nreminders_json: [{"schedule_id":"s-1","occurrence_at":"2026-12-18T11:00:00.000Z","reminder_prompt":"第一件事"},{"schedule_id":"s-2","reminder_prompt":"第二件事 [含括号]"}]'
+  assert.equal(unwrapScheduledReminder(batch), '第一件事\n第二件事 [含括号]')
+  assert.equal(unwrapScheduledReminder('普通文本里提到 [SCHEDULE REMINDER] 但不在开头'), '普通文本里提到 [SCHEDULE REMINDER] 但不在开头')
+  assert.equal(unwrapScheduledReminder('[SCHEDULE REMINDER]\n坏掉的包装没有可解析的 prompt'), '')
+  const feats = extractFeatures(events({ userContent: single, assistant: '已完成：梳理了记忆插件' }))
+  assert.equal(feats.userTexts[0], '对“记忆”插件里的内容进行梳理，并优化它。', '定时包装不应进 userTexts')
 })
 
 // ---------------------------------------------------------------- 2) extract / summarize / md
@@ -263,6 +283,60 @@ await check('scripts/decontaminate-episodes.mjs：dry-run 零写入 → --apply 
   fs.rmSync(droot, { recursive: true, force: true })
 })
 
+// ---------------------------------------------------------------- 5b) 合成消息存量清理脚本（2026-12-24）
+await check('scripts/repair-synthetic-pollution.mjs：dry-run 零写 → --apply 清洗 → 重跑幂等', async () => {
+  const rroot = fs.mkdtempSync(path.join(os.tmpdir(), 'dml-synth-repair-'))
+  ensureLayout(rroot)
+  const id = 'ep-synth01'
+  const polluted = {
+    id: `${id}#t2`,
+    index: 2,
+    title: 'Objective: 为用户制作一份可发给女朋友的圣诞…',
+    summary: '需求：<goal_round> Objective: "为用户制作一份可发给女朋友的圣诞节互动网页：圣诞树挂载生活照片…；结论：编辑时解压后双击 start-preview.bat 即可重新启动." Important. - Mention verification evidence: live mobi…',
+    triggers: ['objective', '网页'],
+    domains: ['research'],
+    userCount: 2,
+    userChars: 20,
+    firstUserOrdinal: 2
+  }
+  const row = { id, sessionId: 's-synth', title: '某会话', summary: '需求：某用户的真实问题', triggers: [], createdAt: now(), archivedAt: now(), topics: [polluted] }
+  writeJsonlAtomic(path.join(rroot, 'archive', 'manifest.jsonl'), [row])
+  writeJsonlAtomic(path.join(rroot, 'index', 'episodes.jsonl'), [{ ...row }])
+  const mdFile = path.join(rroot, 'episodes', 'sessions', `${id}.md`)
+  const md = [
+    '# 某会话', '', `- id: ${id}`, '- sessionId: s-synth', '- createdAt: 2026-12-24T10:00:00.000Z', '- turns: 1 ｜ toolCalls: 1', '',
+    '## 摘要', '需求：某用户的真实问题', '',
+    '## 话题', `- ${id}#t2 ${polluted.title}：需求：<goal_round> Objective: "旧摘要`, '',
+    '## 用户诉求（摘录）', '> 我想做一个圣诞树网页，因为我在出差', '',
+    '> background job pwsh-abc123 (pwsh: echo ok) finished [status: completed, exit code: 0]. Read its output with job_output.', '',
+    '## 助手结论（摘录）', '> 完成', ''
+  ].join('\n')
+  fs.writeFileSync(mdFile, md, 'utf8')
+  const scriptPath = new URL('../scripts/repair-synthetic-pollution.mjs', import.meta.url).pathname
+    .replace(/^\/([A-Za-z]:)/, '$1')
+  const run = (...extra) => execFileSync(process.execPath, [scriptPath, '--root', rroot, ...extra], { encoding: 'utf8' })
+
+  const dry = run()
+  assert.match(dry, /话题修复 1 个/, 'dry-run 应找出 1 个被污染话题')
+  assert.equal(fs.readFileSync(mdFile, 'utf8'), md, 'dry-run 不许写盘')
+  assert.equal(readJsonl(path.join(rroot, 'archive', 'manifest.jsonl'))[0].topics[0].title, polluted.title, 'dry-run 不许改 manifest')
+
+  run('--apply')
+  const fixed = readJsonl(path.join(rroot, 'archive', 'manifest.jsonl'))[0].topics[0]
+  assert.equal(fixed.title, '为用户制作一份可发给女朋友的圣诞', 'Objective: 前缀应剥掉')
+  assert.ok(fixed.summary.startsWith('需求：为用户制作一份可发给女朋友的圣诞节互动网页'), `需求应取 objective 文本：${fixed.summary}`)
+  assert.ok(!/goal_round|Objective|Important/.test(fixed.summary), `摘要不应残留合成文本：${fixed.summary}`)
+  assert.ok(fixed.summary.includes('结论：编辑时解压后双击 start-preview.bat 即可重新启动.'), '真实结论应保留')
+  assert.ok(!fixed.triggers.includes('objective'), '触发词应重算（不含 objective）')
+  assert.equal(JSON.stringify(readJsonl(path.join(rroot, 'index', 'episodes.jsonl'))[0].topics), JSON.stringify([fixed]), 'index 话题应与 manifest 同步')
+  const after = fs.readFileSync(mdFile, 'utf8')
+  assert.ok(after.includes('我想做一个圣诞树网页，因为我在出差'), '真实诉求摘录应保留')
+  assert.ok(!after.includes('background job'), '合成摘录段应删除')
+  assert.ok(after.includes(`- ${id}#t2 为用户制作一份可发给女朋友的圣诞：需求：`), 'md 话题行应重写')
+  assert.match(run(), /话题修复 0 个/, '重跑应幂等（0 待修）')
+  fs.rmSync(rroot, { recursive: true, force: true })
+})
+
 // ---------------------------------------------------------------- F10（t29）：摘要结论优先
 // 病灶：旧 summarize 把「选中的助手文本」按信号词开窗塞进 400 字预算，末尾再从前缀 truncateChars，
 // 真实库里 20/26 条摘要正好顶到 400，被砍掉的恰好是结尾的结论 —— 召回时只能看到过程。
@@ -383,6 +457,96 @@ await check('scripts/decontaminate-episodes.mjs：dry-run 零写入 → --apply 
     const cleaned = cleanUserText(`${notice}\n行文方面再调整下，措辞正式些`)
     assert.ok(!/approval policy/i.test(cleaned), `宿主提示行应被剥掉：${JSON.stringify(cleaned)}`)
     assert.ok(cleaned.includes('措辞正式些'), `真实用户行应保留：${JSON.stringify(cleaned)}`)
+  })
+
+  // F12（2026-12-24）：宿主合成的 role=user 消息不止审批提示一种。真实会话日志实测 source.kind：
+  //   tool-jobs / goal / tool-goal / subagent-settled → 来源本身即合成，按 kind 整类判注入；
+  //   agent-message / agent-teams → 不能按 kind 整类过滤：旧日志里真实用户意图也可能带
+  //   kind:'agent-message', form:'relay'（selftest D3/D4 真实形状；曾因整类过滤把用户诉求丢光），按文本前缀判。
+  // 它们曾被 extractFeatures 收进 userTexts，导致话题「需求：」写成 background job / Objective / 子代理结算文本
+  // （ep-193lj3p#t2、ep-ogmjga#t4、ep-1krbojz#t3、ep-17re65o#t3、ep-tvsn2g#t3），md 摘录也混入对应块。
+  await check('F12 后台任务/目标轮次/团队消息不算用户话', async () => {
+    const msg = (text, kind) => ({ role: 'user', content: [{ type: 'text', text }], ...(kind ? { source: { kind } } : {}) })
+    const bg = 'background job pwsh-cb7aa13c359244bc (pwsh: echo ok; Get-Item x) finished [status: completed, exit code: 0]. Read its output with job_output.'
+    for (const kind of ['tool-jobs', 'goal', 'tool-goal', 'subagent-settled']) {
+      assert.equal(isInjectedMessage(msg('whatever wording', kind)), true, `source.kind=${kind} 应整条判为注入`)
+    }
+    // agent-message / agent-teams：kind 有歧义，只按文本判——真实 relay 用户意图必须保留
+    assert.equal(isInjectedMessage(msg('包管理器用什么装依赖，顺便看下记忆区', 'agent-message')), false, 'kind:agent-message 的真实 relay 用户意图不得整条丢弃')
+    assert.equal(isInjectedMessage(msg('whatever wording', 'agent-teams')), false, 'agent-teams kind 不整类过滤')
+    assert.equal(isInjectedMessage(msg('Agent lead sent a message: 开工', 'agent-message')), true, '带 Agent … sent a message: 前缀的来信应判注入')
+    assert.equal(isInjectedMessage(msg('AgentTeams message from captain: 继续', 'agent-teams')), true, '团队队长来信应判注入')
+    // 没有 source 字段时按文本兜底（旧日志/旁路写入）
+    assert.equal(isInjectedMessage(msg(bg)), true, '无 source 的 background job 通知应判注入')
+    assert.equal(isInjectedMessage(msg('<goal_round>\nObjective: "x"\nRound: 1/256\nContinue working.\n</goal_round>')), true, 'goal_round 消息应判注入')
+    assert.equal(isInjectedMessage(msg('<goal_complete> Objective: "x" </goal_complete>')), true, 'goal_complete 消息应判注入')
+    assert.equal(isInjectedMessage(msg('Background subagent bench-recon finished and will do no further work unless you send it more. Its closing message: ok')), true, '子代理结算回调应判注入')
+    assert.equal(isInjectedMessage(msg('Agent b418c44a-ed9e-4eb8-b76b-de5b6b25d833 sent a message: 批次完成')), true, '其他智能体来信应判注入')
+    assert.equal(isInjectedMessage(msg('AgentTeams automatic task assignment from the shared task list. You are executing as confirmed member.')), true, '团队自动派活应判注入')
+    // 真实用户提到这些词（不在句首冒充宿主通知）不得误判
+    assert.equal(isInjectedMessage(msg('background job 是什么意思？')), false, '用户提问不应被当成后台任务通知')
+    assert.equal(isInjectedMessage(msg('后台的 background job 卡住了吗')), false, '正文提到 background job 不应误判')
+    assert.equal(isInjectedMessage(msg('怎么把 agent sent a message 这种提示关掉')), false, '正文提到 agent 消息不应误判')
+    assert.equal(isInjectedMessage(msg('我要做一个 <goal_round> 标签的样式')), false, '正文提到标签名不应误判')
+    // 2026-12-29：free-search 插件的抓取失败通知（实测 source={kind:'free-search', form:'notice'}）
+    assert.equal(isInjectedMessage({ role: 'user', content: [{ type: 'text', text: 'Parallel fallback is available: web_fetch failed to fetch https://example.com' }], source: { kind: 'free-search', form: 'notice' } }), true, 'free-search/notice 抓取失败通知应判注入')
+    assert.equal(isInjectedMessage(msg('Parallel fallback is available: web_fetch failed to fetch https://example.com')), true, '无 source 的 free-search 通知应按文本兜底')
+    assert.equal(isInjectedMessage(msg('Parallel fallback is available 是什么意思？')), false, '用户提问提到该提示不应误判')
+  })
+
+  // F13（2026-12-26）：assistant 消息的 reasoning 块也带 .text（实测 8619 个 reasoning vs 259 个 text）。
+  // messageText 曾经把所有带 .text 的块都拼进来 → 模型思考过程进入 assistantTexts →
+  // 摘要/topic 结论/md『助手结论（摘录）』被 "Let me think…" 之类英文独白污染。
+  await check('F13 reasoning 块不是正文：不进 messageText / assistantTexts / 摘要结论', async () => {
+    const reasoning = 'Let me think about the final answer. Need maybe present final deliverable. Use present with D:\\ path?'
+    assert.equal(
+      messageText({ role: 'assistant', content: [{ type: 'reasoning', text: reasoning }, { type: 'text', text: '真正给用户的结论。' }] }),
+      '真正给用户的结论。',
+      'reasoning 块不应拼进来，text 块应保留'
+    )
+    assert.equal(messageText({ role: 'assistant', content: [{ type: 'reasoning', text: reasoning }] }), '', '只有 reasoning 时正文为空')
+    assert.equal(messageText({ role: 'user', content: [{ type: 'text', text: '第一段' }, { type: 'text', text: '第二段' }] }), '第一段\n第二段', '多个 text 块照旧拼接')
+    const ev = events({
+      userContent: [{ type: 'text', text: '请帮我核对记忆插件的巡检结论' }],
+      assistant: '巡检完成，所有测试通过，可以交付。本轮修复了思考过程混入结论的问题，并重新生成了受影响的情节摘要、话题与摘录，最终全部自动测试通过，可以放心交付使用。'
+    })
+    // 在真实的 assistant/message 上再加一个 reasoning 块
+    ev[1].data.message.content.unshift({ type: 'reasoning', text: reasoning })
+    const f = extractFeatures(ev)
+    assert.ok(!f.assistantTexts.join('\n').includes('Let me think'), `reasoning 进入了 assistantTexts：${JSON.stringify(f.assistantTexts).slice(0, 200)}`)
+    const s = summarize(f)
+    assert.ok(!s.summary.includes('Need maybe present'), `reasoning 进入了摘要结论：${s.summary}`)
+    assert.ok(s.summary.includes('巡检完成'), `正文结论应保留：${s.summary}`)
+    // md 的『助手结论（摘录）』同样不得出现 reasoning 文本
+    const md = renderSessionMarkdown({ id: 'ep-reason', sessionId: 's-reason', createdAt: now(), turns: 1, toolCalls: 0, title: s.title, summary: s.summary, triggers: s.triggers, domains: [], topics: [] }, f)
+    assert.ok(md.includes('巡检完成'), 'md 摘录应含正文结论')
+    assert.ok(!md.includes('Let me think'), 'md 摘录不得含 reasoning 文本')
+  })
+
+  // F14（2026-12-29）：正文自带「结论：」句时以它为准，而不是取末 2 句附注。
+  // 真实库 ep-17qul8v 的末条助手文本以「结论：已完成…」开头，末尾跟着推送失败提示；
+  // 旧 conclusionOf 从尾部取了两句 → 摘要把「设置 GitHub 凭据后重试推送」当成了结论。
+  await check('F14 显式「结论：」句优先（含粗体变体），无标记时仍取末 1–2 句', async () => {
+    const body = '结论：已完成「知识抽取与归档状态解耦」的改造并提交到本地：知识不再依赖归档状态。\n**改动要点** 略。\n**注意：推送没有成功** — 请先在 git-push 插件配置里设置 GitHub 凭据（或 SSH 密钥），再让我重试推送即可；另外本地还有之前 5 个未推提交，配置好后会一并推上去。'
+    const c = conclusionOf(body)
+    assert.ok(c.includes('已完成「知识抽取与归档状态解耦」的改造'), `应优先取显式结论句：${c}`)
+    assert.ok(!c.includes('GitHub 凭据'), `不应取末尾附注：${c}`)
+    assert.ok(!c.startsWith('结论：'), `前缀由 summarize 统一加，不重复：${c}`)
+    const bold = conclusionOf('先做了一堆事。\n**最终结论：** 已修复并验证通过，20/20 全绿。\n附注：另外记得写日志。')
+    assert.ok(bold.includes('已修复并验证通过') && !bold.includes('附注'), `粗体结论应识别：${bold}`)
+    // 2026-12-30：口头引导语也算显式结论（真实库 ep-epgwyh 开头是「**一句话结论**：…」，末尾是「### 自评」的扣分项）
+    const brief = conclusionOf('**一句话结论**：本轮修掉两个 bug，测试 54/54 通过；自评 8.9 / 10。\n\n### 自评\n\n- 9 分项：根因清楚。\n- 扣分项：仓库里仍有未提交改动，未做版本归档。下一轮建议改成白名单思路。')
+    assert.ok(brief.startsWith('本轮修掉两个 bug'), `「一句话结论」应识别：${brief}`)
+    assert.ok(!brief.includes('未提交改动'), `不应取自评扣分项：${brief}`)
+    const said = conclusionOf('先说结论：缓存命中已恢复，查询延迟回到 40ms。\n后面是附件说明。')
+    assert.ok(said.startsWith('缓存命中已恢复'), `「先说结论」应识别：${said}`)
+    const plain = conclusionOf('第一句。第二句是正文。末尾一句是结论。')
+    assert.equal(plain, '第二句是正文。末尾一句是结论。', `无标记时行为不变：${plain}`)
+    const feats = { userTexts: ['知识抽取是否依赖归档状态'], assistantTexts: [body], toolNames: ['pwsh'], turns: 2, toolCalls: 3 }
+    const out = summarize(feats)
+    assert.ok(out.summary.includes('知识不再依赖归档状态'), `摘要结论要是正文结论：${out.summary}`)
+    assert.ok(!out.summary.includes('GitHub 凭据'), `摘要不应写附注：${out.summary}`)
+    assert.ok(out.summary.length <= 400, `摘要超长：${out.summary.length}`)
   })
 }
 

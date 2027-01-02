@@ -6,7 +6,7 @@
 
 - Node.js >= 22.13（pnpm `11.28.5` 要求；维护者在 `v24.22.3` 上实测）；
 - pnpm（与 `package.json` 的 `packageManager` 对齐，当前 `11.28.5`）；
-- DSH `0.3.0-rc.4`（当前唯一实测的宿主版本）。
+- DSH `0.3.0-rc.4` ~ `0.4.0-rc.1`（实测宿主版本；0.4.0-rc.1 自 1.5.7 起验证）。
 
 ```powershell
 pnpm install

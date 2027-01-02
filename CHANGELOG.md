@@ -2,6 +2,53 @@
 
 本文件记录面向用户的公开版本变化。更早的逐日内部迭代没有随公开仓库发布，不在此倒填。
 
+## [1.5.13] - 2027-01-02
+
+### Added
+
+- **记忆包携带周期性对话与未归档对话**（`lib/conversations.js`、`lib/packages.js`、`lib/client.js`）：导出记忆包时，把「周期性对话」∪「未归档对话」的原始会话日志一并打进 zip。周期对话来自 `$DSH_HOME/storages/schedule.json` 的投递目标（`target.sessionId`、`pendingDelivery.targetSessionId`、`deliveryHistory.records[].targetSessionId`、`lastDelivery.targetSessionId`；`involvedSessionIds` 与助手会话不算），未归档对话来自 `storages/workspace.json` 的 `global.archivedSessionIds` 补集；已归档且非周期的对话排除。日志按 16MB 分片存放在 `conversations/<工作区>/<会话id>/session.vN.jsonl[.zstd].pNNN`（不落完整副本，不压缩原文），`package.json` 增加 `conversations` 段与 `counts.conversations / conversationParts / conversationBytes`，内含每个会话的 `category`（periodic / unarchived / both）、分片、整文件 sha256 与 bytes。导入时按分片拼回并校验字节数与 sha256，还原到目标机 `<DSH_HOME>/sessions/` 同形路径：同名同内容跳过、同名不同内容保留本机（`W_CONVERSATION_LOCAL_KEPT`）、新会话写入后若后续步骤失败会回滚新建文件。旧版记忆包（无 `conversations` 段）照常导入；非 `<DSH_HOME>/memory` 形状的记忆根导出给 `W_CONVERSATIONS_SKIPPED`。记忆包界面导出/导入结果与预检会显示对话数量。
+
+### Verified
+
+- 新增 `test/conversations.test.mjs` 10/10：周期会话识别、存储缺失/损坏容错、分片收集与拼回、越界路径拒绝、导出 e2e（manifest/README/分片 sha）、导入 e2e（预览/写入/重复导入 no-op/本机不同内容保留/已归档非周期不还原/无残留 tmp）、旧包兼容、分片 sha 篡改拒绝、失败回滚、buildManifest 兼容。
+- 既有回归（见本轮验证记录）：package、vault-migration、root-move、http、client 等测试全部通过。
+
+## [1.5.12] - 2027-01-01
+
+### Fixed
+
+- **旧情节 md『## 摘要』残留英文思考独白**（存量数据；新增 `scripts/repair-md-summary-residue.mjs`）：旧版 md 的摘要区比 `manifest.summary` 早一代（「结果：…」无「需求：」前缀），manifest 后来被重新概括/清洗却没回写 md，导致 4 条旧情节的 md 摘要仍带 `Let me write final answer.` / `Hmm, do not bypass…` 一类独白（`ep-2jtx4r`、`ep-lhomje`、`ep-k8w8ia`、`ep-kns8iz`）。现行 `renderSessionMarkdown` 写的 md 摘要就是 `episode.summary`，本次把 md 摘要区整段写回 `manifest.summary`（其它区段一字不动；12 行纯旧格式截断/空格漂移不碰；`ep-2jtx4r` 的助手英文终答按 `KNOWN_LEGIT` 豁免）。脚本默认 dry-run 零写，`--apply` 先备份到 `archive/backup-md-summary-20270101163121/` 再写并逐行校验「md 摘要 === manifest.summary 且残留 0」。
+- 知识草案复核：拒绝 `kn-e0c8529d`（助手在旧对话里的建议性判断，证据全为助手自述；「当时只有 1 条别名」为时点数据已过时），知识库 active 68 / draft 21（全部 rejected）；12-30 自动入库的 `kn-4458c2f2`、`kn-a6935aa2` 经核对与代码事实相符，保留。
+
+### Verified
+
+- 新增 `test/md-summary-repair.test.mjs` 3/3（判据：旧「结果：」残留/新格式残留/豁免；只换摘要区；CLI dry-run 零写 → --apply → 重跑幂等）。
+- 全量 `test/*.mjs` 64/64 文件通过（`live-injection-probe.mjs` 为需参数的人工探针，不计）；实机复扫：扫描 76，md 摘要待修 0。
+
+## [1.5.11] - 2026-12-30
+
+### Fixed
+
+- **摘要「结论：」漏掉口头引导语**（`lib/archive.js` `EXPLICIT_CONCLUSION_RE`）：`conclusionOf` 只认「结论：/最终结论：」开头（含 `**粗体**`），遇到「**一句话结论**：」「先说结论：」「总的结论：」就没命中、退回取末尾 1–2 句。实例：`ep-epgwyh`（12-29 巡检草稿）的末条助手文本开头是「**一句话结论**：12-29 巡检修掉了两个实际影响召回质量的 bug…」，末尾是「### 自评」的扣分项；旧摘要因此把扣分项「仓库仍有未提交改动」「下轮建议改白名单思路」当成了结论。现在口头引导语同样识别为显式结论（前缀与粗体照旧剥掉），无标记时行为不变。
+
+### Verified
+
+- `test/decontaminate.test.mjs` 24/24（F14 增补「**一句话结论**：…」与「先说结论：…」两条断言）；`test/selftest.mjs` 200/200。
+- 存量数据修复（备份 `archive/backup-20261230-summary-20261230110310/`）：由原始会话日志重刷 5 条（4 条 final：`ep-urkoqf`、`ep-1798z8`、`ep-1s44jcy`、`ep-ogmjga`；1 条 idle 草稿 `ep-epgwyh`），归档时间/pinned 原样保留；`rebuildFromManifest` 后 76 条、triggers 1097 行、一致性 0 问题。新结论示例：`ep-epgwyh` → 「12-29 巡检修掉了两个实际影响召回质量的 bug，清干净了受影响的 5 条旧情节，复核入库 4 条知识草案，全量测试 54/54 通过」；`ep-urkoqf` → 「出现“疯·抖动”的原因不在“字太多”，而在“画布外也在排标签，而且每帧都重新排一遍”」；`ep-1798z8` → 「你的会话数据已经真正从磁盘上删掉了」。
+- 知识库复核 7 条待确认草案：确认 4 条（`kn-aeb9778a` 失败自行排查、`kn-285e9822` 东财不可达时代理口径、`kn-3f6af684` 均值回复模型不设个股止损、`kn-76d82f4f` 清理残片必须同时扫摘要本体）；拒绝 3 条（`kn-044431aa` 与习惯「预测输出口径」重复，`kn-0fb7b68f` 失效位规则已被 `kn-cd08c399` 覆盖、午间不预测出自 schedule 提示词且与习惯冲突，`kn-e5204573` 生效边界是助手自拟的临时策略约定）。待确认草案清零。
+
+## [1.5.10] - 2026-12-29
+
+### Fixed
+
+- **free-search 插件的抓取失败通知被当成用户消息**（`lib/protocol.js` `isInjectedMessage`）：网页抓取被拦截时，free-search 插件写入一条 `role=user` 的合成消息（`source={kind:"free-search", form:"notice"}`，正文以 `Parallel fallback is available: web_fetch failed to fetch …` 开头），旧判据漏掉它，进入 `userTexts` 后把话题「需求：」污染成这串提示（实例 `ep-1a3cr1z#t2/#t4`）。现在该 kind+form 整条判注入，并对缺 source 的旧日志按文本前缀兜底；真实用户提问提到该提示不会被误判。
+- **摘要「结论：」被末尾附注顶掉**（`lib/archive.js` `conclusionOf`）：末条助手文本正文自带「结论：/最终结论：」（含 `**结论：**` 这类粗体）时，优先取该句（剥掉标记，前缀仍由 `summarize` 统一加）；没有显式结论句时沿用「末 1–2 句」规则。实例：`ep-17qul8v` 旧摘要把「先设置 GitHub 凭据后重试推送」当成结论，新摘要为「已完成「知识抽取与归档状态解耦」的改造并提交到本地：知识不再依赖归档状态…」；另修正 `ep-vha3qy`、`ep-dcc066` 两条旧归档与 `ep-epgwyh`、`ep-17qul8v` 两条草稿。
+
+### Verified
+
+- `test/decontaminate.test.mjs` 24/24（F12 增补 free-search 三种用例；新增 F14 显式结论句）；`test/selftest.mjs` 200/200。
+- 存量数据修复（备份 `archive/backup-20261229-summary-20261229110350/`）：按原始会话日志重刷 5 条 episode（`ep-1a3cr1z`、`ep-17qul8v`、`ep-vha3qy`、`ep-dcc066`、`ep-epgwyh`），`rebuildFromManifest` episodes=76 triggers=1096 droppedLines=0；`ep-1a3cr1z` 的话题「需求：」不再出现 `Parallel fallback`，`ep-17qul8v` 的结论已更正。
+
 ## [1.5.9] - 2026-12-29
 
 ### Changed

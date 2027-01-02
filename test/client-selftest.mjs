@@ -340,6 +340,7 @@ test('t35：知识 tab 左侧 domain 分组 + 技能列表 + 抽屉复用', () =
   assert.ok(/data-testid': 'skills-view'/.test(src) && /data-testid': 'kn-view'/.test(src), 'tab 视图 testid')
   assert.ok(/onSelect: openDrawer/.test(src), '技能/知识点击复用抽屉')
   assert.ok(/\.dml-kn-domains \{[\s\S]*?flex: 0 0 118px/.test(src), '左栏定宽 118px')
+  assert.ok(/\.dml-kn-domain \{[\s\S]*?flex: 0 0 auto/.test(src), '领域按钮不压缩，长列表逐项可滚动查看')
   assert.ok(/@media \(max-width: 520px\)[\s\S]*?\.dml-kn-wrap \{ flex-direction: column; \}/.test(src), '窄窗转竖排')
 })
 
@@ -565,6 +566,7 @@ test('t40：待确认分组 —— A 徽标 / 来源 ep 链接 / 确认拒绝按
   const group = tree.children.find((c) => c && c.props && c.props['data-testid'] === 'kn-draft-group')
   assert.ok(group, '待确认分组存在')
   assert.equal(group.children.length, 2, '分组头 + 1 条 draft（已拒绝不进）')
+  assert.ok(!JSON.stringify(tree).includes('已拒绝方法'), '已拒绝草案不混入右侧普通知识列表')
   const row = group.children[1]
   const hd = row.children[0]
   const auto = hd.children.find((c) => c.props && c.props.className === 'dml-kn-auto')
@@ -802,6 +804,41 @@ test('手动遗忘 UI：中英文案齐全，六 tab 包含已遗忘，遗忘/�
   const { TabBar } = mod.__internals
   const tabs = renderTree(fakeReact.createElement(TabBar, { tab: 'forgotten', onTab: () => {}, t: (k) => dicts.zh[k] || k }))
   assert.ok(tabs.children.some((x) => allText(x).includes('已遗忘')), 'TabBar 显示已遗忘入口')
+})
+
+async function testAsync(name, fn) {
+  try { await fn(); passed++; results.push(['PASS', name]) } catch (err) { results.push(['FAIL', name, String(err?.stack || err?.message || err)]) }
+}
+
+await testAsync('知识草稿丢弃：请求失败不会显示已丢弃，条目仍可重试；成功才显示完成', async () => {
+  const it = makeInteractive()
+  const { KnowledgeView } = it.mod.__internals
+  const items = [{ id: 'kn-b', domain: '记忆与检索', problemClass: '检索', title: '待确认方法', status: 'draft', confidence: 0.82 }]
+  const base = { items, domains: [{ name: '记忆与检索', count: 1 }], domain: '', onDomain: () => {}, activeId: null, onSelect: () => {}, loading: false, t: (k) => k, mode: 'high', onMode: () => {}, onConfirm: () => true }
+  let result = false
+  const props = { ...base, onReject: () => Promise.resolve(result) }
+  let tree = it.render(KnowledgeView, props)
+  // 二次确认后返回失败：不能出现完成提示，原草案仍在待确认区
+  it.act(() => findByTestId(tree, 'kn-reject-kn-b').props.onClick())
+  tree = it.render(KnowledgeView, props)
+  it.act(() => findByTestId(tree, 'kn-arm-yes-kn-b').props.onClick())
+  await Promise.resolve()
+  it.act(() => {})
+  tree = it.render(KnowledgeView, props)
+  assert.equal(findByTestId(tree, 'kn-done-kn-b'), null, '失败不得显示已丢弃')
+  assert.ok(findByTestId(tree, 'kn-reject-kn-b'), '失败后草案仍在，可重试')
+  // 服务端确认成功：才出现「已丢弃」
+  result = true
+  it.act(() => findByTestId(tree, 'kn-reject-kn-b').props.onClick())
+  tree = it.render(KnowledgeView, props)
+  it.act(() => findByTestId(tree, 'kn-arm-yes-kn-b').props.onClick())
+  await Promise.resolve()
+  it.act(() => {})
+  tree = it.render(KnowledgeView, props)
+  const done = findByTestId(tree, 'kn-done-kn-b')
+  assert.ok(done && allText(done).includes('kn.draft.rejected'), '成功后才显示已丢弃')
+  // 父层请求封装必须把失败显式返回 false，不能让 runDraft 把吞错的 undefined 当成功。
+  assert.ok(/const knAct = async \(id, action\) => \{[\s\S]*?if \(knBusy\) return false[\s\S]*?if \(!r \|\| r\.ok === false\) throw[\s\S]*?return r[\s\S]*?return false/.test(src), 'knAct 成功返回响应、失败返回 false')
 })
 
 const failed = results.filter(([s]) => s === 'FAIL')

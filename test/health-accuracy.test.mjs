@@ -115,7 +115,7 @@ await test('H-05 知识证据链：active 无证据与历史无证据分别计�
   writeKnowledgeHead(root, 'kn-c-draft', { status: 'draft', evidence: [{ sessionId: 's1', kind: 'task' }] })
   writeKnowledgeHead(root, 'kn-d-deleted', { status: 'deleted', evidence: [] })
   const h = healthReport(root, { recent: 50 })
-  assert.equal(h.counts.kn, 4)
+  assert.equal(h.counts.kn, 3, 'v1.5.4：软删除（status:deleted）的知识不计入体检条数，与索引口径一致')
   assert.equal(h.counts.knowledgeNoEvidence, 1, '只有 kn-b-empty 是 active 且无证据')
   assert.equal(h.counts.knowledgeLegacy, 2, 'kn-b-empty + kn-c-draft 都属于历史无证据')
 })

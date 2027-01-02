@@ -171,10 +171,10 @@ await test('T10 按知识分类过滤：domain / problemClass / claimType 只作
 
   const doc = searchMemories(root, '合同字号规范', { domain: '文档', claimType: 'fact', includeDrafts: false, explicitSearch: true })
   assert.ok(doc.hits.length >= 1, JSON.stringify(doc.hits))
-  assert.ok(doc.hits.every((h) => h.kind === 'kn' && h.domain === '文档'))
+  assert.ok(doc.hits.every((h) => h.kind === 'kn' && h.domain === '文档与办公'))
   assert.ok(doc.hits.some((h) => h.id === kn2))
 
-  const wrong = searchMemories(root, '合同字号规范', { domain: '金融', includeDrafts: false, explicitSearch: true })
+  const wrong = searchMemories(root, '合同字号规范', { domain: '研究与决策', includeDrafts: false, explicitSearch: true })
   assert.ok(!wrong.hits.some((h) => h.id === kn2), JSON.stringify(wrong.hits))
 
   const tagKn = searchMemories(root, '股指次日方向预测 走势分析 复盘', { tag: '复盘', includeDrafts: false, explicitSearch: true })

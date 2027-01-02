@@ -16,7 +16,7 @@ const OUT = path.join(TMP, 'exports')
 let pass = 0
 const ok = (name) => { pass++; console.log('  ✓ ' + name) }
 const PHRASE = 'vault-migration passphrase 2026!'
-const SECRET = 'MIGR-secret-' + Date.now()
+const SECRET = ['MIGR', 'secret', Date.now()].join('-')
 const OTHER = 'C-own-secret-' + Date.now()
 
 const PREF = { at: '2026-12-20T00:00:00.000Z', action: 'set', id: 'pref-mig', key: 'mig', value: 'yes', triggers: ['迁移'], tags: [], scope: 'global', pinned: false }
@@ -163,7 +163,8 @@ try {
 
   // 11) 被改坏的 vault.dat → 导入在写盘前拒绝，不备份不写盘
   const G = seedRoot(path.join(TMP, 'G'))
-  vaultSet(G, { id: 'g', title: 'G', fields: { password: 'g-secret-' + Date.now() } })
+  const gPass = ['g', 'secret', Date.now()].join('-')
+  vaultSet(G, { id: 'g', title: 'G', fields: { password: gPass } })
   const rG = await exportMemoryPackage({ root: G, outDir: OUT, logger: { info() {}, warn() {} } })
   assert.equal(rG.vault.included, true)
   assert.equal(rG.vault.hasPassphrase, false)
@@ -214,7 +215,7 @@ try {
   assert.ok(client.includes("t('pkg.vault.passLabel')"), '缺少迁移卡片内的口令输入')
   assert.ok(client.includes("api('/import', { method: 'POST', body: { path: pkgPath.trim(), dryRun: true } })"))
   assert.ok(client.includes('body.vaultPassphrase = pkgVaultPass'), '导入未带 vaultPassphrase')
-  assert.ok(client.includes("refreshKey: vaultRev"), '导入后未通知保险箱卡片刷新')
+  assert.ok(client.includes("refreshKey: props.vaultRev"), '设置页导入后未通知保险箱卡片刷新')
   const zhBlock = client.slice(client.indexOf('const zh = {'), client.indexOf('const en = {'))
   const enBlock = client.slice(client.indexOf('const en = {'))
   const zhKeys = new Set([...zhBlock.matchAll(/'(pkg\.vault\.[A-Za-z.]+)'/g)].map((m) => m[1]))

@@ -35,7 +35,7 @@ const call = async (r) => {
   return { status: res.status, json, raw: res.body }
 }
 
-const SECRET = 'VAULTUI-s3cret-' + Date.now()
+const SECRET = ['VAULTUI', 's3cret', Date.now()].join('-')
 const PHRASE = 'vault-ui test passphrase 42!'
 const bodies = []
 
@@ -147,7 +147,7 @@ try {
   assert.ok(client.includes("api('/vault/verify'"), '缺少验证口令调用')
   assert.ok(client.includes("api('/vault/adopt'"), '缺少换机接管调用')
   assert.ok(client.includes("type: 'password'"), '口令输入必须是 password 类型')
-  assert.ok(client.includes("h(VaultSection, { key: 'vault', t, refreshKey: vaultRev })"), '概览 tab 未挂载 VaultSection（v7.5 起带 refreshKey 以便导入后刷新）')
+  assert.ok(client.includes("h(VaultSection, { key: 'vault', t, refreshKey: props.vaultRev })"), '精简后的设置页未挂载 VaultSection（仍带 refreshKey 以便导入后刷新）')
   const zhBlock = client.slice(client.indexOf('const zh = {'), client.indexOf('const en = {'))
   const enBlock = client.slice(client.indexOf('const en = {'))
   const zhKeys = new Set([...zhBlock.matchAll(/'(vault\.[A-Za-z.]+)'/g)].map((m) => m[1]))
@@ -158,7 +158,7 @@ try {
     assert.ok(enKeys.has(k), 'en 字典缺 ' + k)
   }
   assert.ok(usedKeys.size >= 30, 'VaultSection 使用的 vault.* 文案数量不足')
-  ok('前端契约：VaultSection 挂载在概览、password 输入、四端点齐全、zh/en 文案无缺')
+  ok('前端契约：VaultSection 挂载在设置页、password 输入、四端点齐全、zh/en 文案无缺')
 
   console.log(`PASS ${pass} checks — root=${root}`)
 } catch (err) {

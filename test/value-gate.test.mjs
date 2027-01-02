@@ -8,7 +8,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { ensureLayout, runtimePaths, readJsonl, readJson } from '../lib/fs.js'
 import { digestSession, replaySessions } from '../lib/archive.js'
-import { judgeValue, extractValueSignals, VALUE_GATE_DEFAULTS } from '../lib/value-gate.js'
+import { judgeValue, extractValueSignals, classifyByLlm, VALUE_GATE_DEFAULTS } from '../lib/value-gate.js'
 import { MemoryState } from '../lib/state.js'
 import { resolveValueGateSettings, writeRuntimeConfig } from '../lib/config.js'
 
@@ -363,6 +363,41 @@ await test('审计 rotate：> 阈值只保留最后 N 行', async () => {
   assert.equal(rotated, true)
   assert.equal(fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).length, 10)
   void state; void sq
+})
+
+// ---- v1.5.2 classifyByLlm：真实流协议（content 块数组 / 顶层 reason / block-end 兜底）----
+await test('v1.5.2 classifyByLlm：请求按真实协议（content 块数组、无 purpose），block-end 也能判 valuable', async () => {
+  let seen = null
+  const llm = {
+    async *stream(opts) {
+      seen = opts
+      yield { type: 'block-start', index: 0, blockType: 'text' }
+      yield { type: 'block-end', index: 0, block: { type: 'text', index: 0, text: 'valuable' } }
+      yield { type: 'usage', usage: { outputTokens: 3 } }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+    }
+  }
+  const ctx = { get: (n) => (n === 'llm' ? llm : (n === 'agentDefaultModel' ? { currentSelection: () => ({ provider: 'stub', model: 'stub-1' }) } : null)) }
+  const r = await classifyByLlm(ctx, { signals: { firstUserText: '用户问题', lastAssistantTail: '助手结论' } })
+  assert.equal(r.ok, true)
+  assert.equal(r.verdict, 'valuable')
+  assert.equal(seen.messages.length, 1)
+  assert.equal(seen.messages[0].role, 'user')
+  assert.ok(Array.isArray(seen.messages[0].content))
+  assert.equal(seen.messages[0].content[0].type, 'text')
+  assert.ok(seen.messages[0].content[0].text.includes('用户问题'))
+  assert.equal('purpose' in seen, false)
+})
+
+await test('v1.5.2 classifyByLlm：顶层 reason.error → llm-error（带 failure 文案），不再误报 empty', async () => {
+  const llm = {
+    async *stream() { yield { type: 'finish', reason: { kind: 'error', failure: { code: 'E', message: 'gate down' } } } }
+  }
+  const ctx = { get: (n) => (n === 'llm' ? llm : (n === 'agentDefaultModel' ? { currentSelection: () => ({ provider: 'stub', model: 'stub-1' }) } : null)) }
+  const r = await classifyByLlm(ctx, { signals: {} })
+  assert.equal(r.ok, false)
+  assert.equal(r.code, 'llm-error')
+  assert.equal(r.error, 'gate down')
 })
 
 // ============================================================ 汇总

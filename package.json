@@ -1,6 +1,6 @@
 {
   "name": "dsh-memory-spark",
-  "version": "1.5.9",
+  "version": "1.5.13",
   "description": "长期记忆（本地记忆区）：开场自动召回 + 归档自动结晶 + 可重建索引",
   "type": "module",
   "main": "lib/index.js",

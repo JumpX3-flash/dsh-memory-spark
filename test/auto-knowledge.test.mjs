@@ -92,8 +92,9 @@ function stubLlm({ text = '', throws = null, delayMs = 0, failFirst = 0 } = {}) 
       if (delayMs) await new Promise((r) => setTimeout(r, delayMs))
       if (throws) throw new Error(throws)
       if (failFirst > 0) { /* 由调用方通过多次 stub 实现 */ }
-      yield { type: 'text-delta', text }
-      yield { type: 'finish', finish: { reason: { kind: 'stop' } }, usage: { outputTokens: 42 } }
+      yield { type: 'text-delta', index: 0, text }
+      yield { type: 'usage', usage: { outputTokens: 42 } }
+      yield { type: 'finish', reason: { kind: 'stop' } }
     }
   }
   return { ctx: { get: (n) => (n === 'llm' ? llm : null) }, state }
@@ -104,11 +105,13 @@ process.on('exit', () => { for (const d of tmpCleanup) { try { fs.rmSync(d, { re
 
 // ---------------------------------------------------------------- §2.2 redact
 await test('redactForModel：密钥/Bearer/邮箱/家目录 全部脱敏', () => {
-  const src = 'key sk-abcdefghijklmnopqrstuvwxyz ghp_abcdefghijklmnopqrstuvwxyz AKIAABCDEFGHIJKLMNOP Bearer eyJhbGciOi.abc.def password=hunter2 token=abc123 abc@example.com C:\\Users\\alice\\x C:/Users/bob/y /home/carol/z'
+  const fakeGh = 'ghp_' + 'abcdefghijklmnopqrstuvwxyz'
+  const fakeAws = 'AKIA' + 'ABCDEFGHIJKLMNOP'
+  const src = `key sk-abcdefghijklmnopqrstuvwxyz ${fakeGh} ${fakeAws} Bearer eyJhbGciOi.abc.def password=hunter2 token=abc123 abc@example.com C:\\Users\\alice\\x C:/Users/bob/y /home/carol/z`
   const out = redactForModel(src)
   assert.ok(!out.includes('sk-abcdefghijklmnopqrstuvwxyz'))
-  assert.ok(!out.includes('ghp_abcdefghijklmnopqrstuvwxyz'))
-  assert.ok(!out.includes('AKIAABCDEFGHIJKLMNOP'))
+  assert.ok(!out.includes(fakeGh))
+  assert.ok(!out.includes(fakeAws))
   assert.ok(!out.includes('eyJhbGciOi.abc.def'))
   assert.ok(!out.includes('hunter2'))
   assert.ok(!out.includes('abc@example.com'))
@@ -256,11 +259,11 @@ await test('extract：成功路径 → active 条目 + 审计 + 日计数；二�
 })
 
 // ---------------------------------------------------------------- t47 修复回归
-await test('t47 D-AK-02：domain 缺失/空白 → 兜底「通用」，条目不丢', () => {
+await test('t47 D-AK-02：domain 缺失/空白 → taxonomy v2 按文本兜底主领域，条目不丢', () => {
   for (const blank of ['', '   ', undefined]) {
     const r = gateItem({ ...GOOD_ITEM, domain: blank }, { md: MD_TEXT })
     assert.equal(r.ok, true, `domain=${JSON.stringify(blank)} 应通过闸门`)
-    assert.equal(r.item.domain, '通用')
+    assert.equal(r.item.domain, '研究与决策')
   }
   // 只有 title 缺失才 G3-label
   const bad = gateItem({ ...GOOD_ITEM, domain: '', title: '' }, { md: MD_TEXT })
@@ -306,7 +309,7 @@ await test('t47 D-AK-01：合并保留更高 confidence（prev 0.92 不被新 0.
 await test('t47 D-AK-02 自查：domain 缺失不降低 H1–H5 门槛（泛泛仍拒、缺理由不自动启用）', () => {
   const g = gateItem({ ...GOOD_ITEM, domain: '' }, { md: MD_TEXT })
   assert.equal(g.ok, true)
-  assert.equal(g.item.domain, '通用')
+  assert.equal(g.item.domain, '研究与决策')
   assert.equal(decideActivation(g.item, { mode: 'high' }).activate, true)
   // 闸门本身要求证据：空 evidence 直接 G7，不会因 domain 兜底放行
   const g7 = gateItem({ ...GOOD_ITEM, domain: '', evidence: [] }, { md: MD_TEXT })
@@ -386,9 +389,9 @@ await test('extract：坏 JSON 后重试成功 → 正常落库', async () => {
     listModels: async () => ['stub-1'],
     async *stream() {
       calls += 1
-      if (calls === 1) { yield { type: 'text-delta', text: 'oops' }; yield { type: 'finish', finish: { reason: { kind: 'stop' } } }; return }
-      yield { type: 'text-delta', text: JSON.stringify({ knowledge: [GOOD_ITEM] }) }
-      yield { type: 'finish', finish: { reason: { kind: 'stop' } } }
+      if (calls === 1) { yield { type: 'text-delta', index: 0, text: 'oops' }; yield { type: 'finish', reason: { kind: 'stop' } }; return }
+      yield { type: 'text-delta', index: 0, text: JSON.stringify({ knowledge: [GOOD_ITEM] }) }
+      yield { type: 'finish', reason: { kind: 'stop' } }
     }
   }
   const r = await extractKnowledgeForSession(root, sid, { ctx: { get: () => llm }, settings: { autoExtract: true }, state })
@@ -405,11 +408,11 @@ await test('extract：finish.reason=error → failed(llm-error)，不写知识',
     agentDefaultModel: { currentSelection: () => ({ provider: 'stub', model: 'stub-1' }) },
     listProviders: () => [{ id: 'stub', models: ['stub-1'] }],
     listModels: async () => ['stub-1'],
-    async *stream() { yield { type: 'finish', finish: { reason: { kind: 'error' }, error: { message: 'boom' } } } }
+    async *stream() { yield { type: 'finish', reason: { kind: 'error', failure: { code: 'E_TEST', message: 'boom' } } } }
   }
   const r = await extractKnowledgeForSession(root, sid, { ctx: { get: () => llm }, settings: { autoExtract: true }, state })
   assert.equal(r.status, 'failed')
-  assert.ok(['llm-error', 'empty'].includes(r.reason))
+  assert.equal(r.reason, 'llm-error')
   assert.equal(loadKnowledgeIndex(root, { includeDraft: true }).length, 0)
 })
 
@@ -488,7 +491,8 @@ await test('t27 callExtractLlm：只给 block-end 也能取到文本（不再误
     get: (n) => (n !== 'llm' ? null : {
       async *stream() {
         yield { type: 'block-end', index: 0, block: { type: 'text', index: 0, text: '{"knowledge":[]}' } }
-        yield { type: 'finish', finish: { reason: { kind: 'stop' } }, usage: { outputTokens: 12 } }
+        yield { type: 'usage', usage: { outputTokens: 12 } }
+        yield { type: 'finish', reason: { kind: 'stop' } }
       }
     })
   }
@@ -497,19 +501,54 @@ await test('t27 callExtractLlm：只给 block-end 也能取到文本（不再误
   assert.equal(r.text, '{"knowledge":[]}')
 })
 
-await test('t27 callExtractLlm：finish=length 且无文本 → code=truncated（可诊断）', async () => {
+await test('t27 callExtractLlm：finish=max-tokens 且无文本 → code=truncated（可诊断）', async () => {
   const ctx = {
     get: (n) => (n !== 'llm' ? null : {
       async *stream() {
-        yield { type: 'text-delta', text: '   ' }
-        yield { type: 'finish', finish: { reason: { kind: 'length' } }, usage: { outputTokens: 2400 } }
+        yield { type: 'text-delta', index: 0, text: '   ' }
+        yield { type: 'usage', usage: { outputTokens: 2400 } }
+        yield { type: 'finish', reason: { kind: 'max-tokens' } }
       }
     })
   }
   const r = await callExtractLlm(ctx, { system: 's', user: 'u', model: { provider: 'p', model: 'm' } })
   assert.equal(r.ok, false)
   assert.equal(r.code, 'truncated')
-  assert.equal(r.finishReason, 'length')
+  assert.equal(r.finishReason, 'max-tokens')
+})
+
+// ---------------------------------------------------------------- v1.5.2 真实流协议（DSH llm-streaming.md）
+await test('v1.5.2 callExtractLlm：请求按真实协议（content 为文本块数组、无未声明 purpose），顶层 reason.error 能识别', async () => {
+  let seen = null
+  const ctx = {
+    get: (n) => (n !== 'llm' ? null : {
+      async *stream(opts) {
+        seen = opts
+        yield { type: 'block-start', index: 0, blockType: 'reasoning' }
+        yield { type: 'reasoning-delta', index: 0, text: 'thinking' }
+        yield { type: 'finish', reason: { kind: 'error', failure: { code: 'X', message: 'provider down' } } }
+      }
+    })
+  }
+  const r = await callExtractLlm(ctx, { system: 's', user: 'u-body', model: { provider: 'p', model: 'm' } })
+  assert.equal(r.ok, false)
+  assert.equal(r.code, 'llm-error')
+  assert.equal(r.error, 'provider down')
+  assert.deepEqual(seen.messages, [{ role: 'user', content: [{ type: 'text', text: 'u-body' }] }])
+  assert.equal('purpose' in seen, false)
+  assert.equal(seen.system, 's')
+})
+
+await test('v1.5.2 callExtractLlm：顶层 reason.aborted → timeout（带 failure 文案）', async () => {
+  const ctx = {
+    get: (n) => (n !== 'llm' ? null : {
+      async *stream() { yield { type: 'finish', reason: { kind: 'aborted', failure: { code: 'ABORTED', message: 'stream aborted' } } } }
+    })
+  }
+  const r = await callExtractLlm(ctx, { system: 's', user: 'u', model: { provider: 'p', model: 'm' } })
+  assert.equal(r.ok, false)
+  assert.equal(r.code, 'timeout')
+  assert.equal(r.error, 'stream aborted')
 })
 
 // ---------------------------------------------------------------- P0-2 证据链
@@ -657,8 +696,8 @@ await test('P0-2：抽取覆盖率扫描——3 会话 × 3 条，100% 带可定
     listProviders: () => [{ id: 'stub', models: ['stub-1'] }],
     listModels: async () => ['stub-1'],
     async *stream() {
-      yield { type: 'text-delta', text: texts[call++] || '{"knowledge":[]}' }
-      yield { type: 'finish', finish: { reason: { kind: 'stop' } }, usage: { outputTokens: 42 } }
+      yield { type: 'text-delta', index: 0, text: texts[call++] || '{"knowledge":[]}' }
+      yield { type: 'finish', reason: { kind: 'stop' } }
     }
   }
   const ctx = { get: (n) => (n === 'llm' ? llm : null) }

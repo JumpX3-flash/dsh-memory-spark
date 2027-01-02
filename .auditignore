@@ -27,3 +27,22 @@ test/curate.test.mjs : documentation/comment-suspicious-detection # 既有测试
 lib/classify.js : documentation/comment-suspicious-detection # 文件头既有归类规则背景注释中的业务措辞不是 AI 注入指令；本版只新增触发词短语抽取并放宽 maxChars，未改这些既有语义。
 
 lib/topics.js : documentation/comment-suspicious-detection # ANAPHORA_RE 正则字面量必须匹配“你说的/你提到”等回指词才能完成话题切分；这是业务匹配规则，不是 AI 提示词或嵌入指令。本版未修改该正则。
+
+lib/config.js : documentation/comment-suspicious-detection # 旧的配置注释里“用户拍板”是业务口径说明，不是 AI 注入指令；本次未改该段注释。
+
+lib/health.js : documentation/comment-suspicious-detection,performance/loop-no-fallback-return # 体检文案里的“用户诉求”等是诊断信息业务措辞；walk 内部 for 循环是目录遍历副作用，函数本身无返回值，属规则误报；本次未改这些逻辑。
+
+lib/packages.js : documentation/comment-suspicious-detection # 保险箱随包迁移注释里的“用户口径”是业务说明，不是 AI 注入指令。
+
+lib/protocol.js : documentation/comment-suspicious-detection # 协议说明注释中引用“用户说的话/与用户口径一致”是业务语义描述，不是嵌入指令。
+
+lib/value-gate.js : documentation/comment-suspicious-detection # 证据卡模板里的角色标签行（用户：…/助手：…）是业务输出文案，不是注释或提示词注入。
+
+test/auto-knowledge.test.mjs : documentation/comment-suspicious-detection # 测试样例里的“## 用户诉求”是脱敏/归档样例标题，不是可执行注入。
+
+test/decontaminate.test.mjs : documentation/comment-suspicious-detection # 去污染测试里的“## 用户诉求（摘录）”等是归档摘要样例与注释中的业务词汇，不含可执行注入。
+
+test/http-selftest.mjs : paths/hardcoded-absolute-path # 测试导出白名单拒绝落点的边界用例。
+test/md-summary-repair.test.mjs : documentation/comment-suspicious-detection # 测试样例里的“## 用户诉求（摘录）”是归档摘要 fixture 的区段标题，不是可执行指令。
+
+test/retry-extract.test.mjs : documentation/comment-suspicious-detection # 测试样例里的“## 用户诉求”是会话摘要 fixture 的区段标题，不是可执行指令。

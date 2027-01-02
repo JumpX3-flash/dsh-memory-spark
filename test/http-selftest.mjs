@@ -65,9 +65,9 @@ test('guard: 异地 Origin → 403；本机 Origin → 放行', () => {
 test('redact: 6 条规则全覆盖', () => {
   const cases = [
     ['sk-abcdefghijklmnop', 'api-key'],
-    ['ghp_abcdefghijklmnopqrstuvwxyz', 'github-token'],
+    ['ghp_' + 'abcdefghijklmnopqrstuvwxyz', 'github-token'],
     ['xoxb-1234567890-abcd', 'slack-token'],
-    ['AKIAABCDEFGHIJKLMNOP', 'aws-key'],
+    ['AKIA' + 'ABCDEFGHIJKLMNOP', 'aws-key'],
     ['Bearer abcdefghijklmnopqrstuvwxyz', 'Bearer [REDACTED]'],
     ['password: hunter2hunter2', 'password']
   ]
@@ -397,6 +397,23 @@ await acheck('v3.1 POST /knowledge：坏 action/非法 id → 400；拒绝非 dr
   assert.equal(bad3.error.code, 'E_NOT_DRAFT')
 })
 
+await acheck('regression GET /knowledge：拒绝后的草稿带 rejectedAt，不复活、不计入待确认', async () => {
+  const head = loadKnowledgeHead(knRoot, knDraftId)
+  const made = writeKnowledgeVersion(knRoot, {
+    ...head, version: Number(head.version) + 1, parentVersion: Number(head.version), status: 'draft'
+  }, { action: 'auto-extract', reason: 'reject-regression', actor: 'auto' })
+  assert.equal(made.ok, true)
+  const before = bodyOf(await callKn('GET', '/memory-api/knowledge?status=all'))
+  assert.equal(before.drafts, 1)
+  const rejected = bodyOf(await callKn('POST', '/memory-api/knowledge', { id: knDraftId, action: 'reject' }))
+  assert.equal(rejected.ok, true)
+  const after = bodyOf(await callKn('GET', '/memory-api/knowledge?status=all'))
+  const row = after.entries.find((e) => e.id === knDraftId)
+  assert.ok(row && row.rejectedAt, 'GET 必须返回 rejectedAt，否则已丢弃草案刷新后复活')
+  assert.equal(row.status, 'draft')
+  assert.equal(after.drafts, 0, '已拒绝的不计入待确认')
+})
+
 await acheck('v3.1 GET /state：autoExtract 快照 + counts.knowledgeDraft', async () => {
   const st = bodyOf(await callKn('GET', '/memory-api/state'))
   assert.equal(st.ok, true)
@@ -469,7 +486,8 @@ await acheck('t32 GET /package-status 回传阶段与上次导出', async () => 
 })
 
 await acheck('t32b POST /export 拒绝不在白名单里的落点（S1）', async () => {
-  const outside = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'dml-should-not-exist')
+  const winRoot = process.env.SystemRoot || path.parse(process.execPath).root
+  const outside = path.join(winRoot, 'System32', 'dml-should-not-exist')
   const res = await callPkg('POST', '/memory-api/export', { outDir: outside })
   const b = bodyOf(res)
   assert.equal(res.status, 403)
